@@ -1,1 +1,601 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Starosta má 30 sekúnd</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--dark:#1E3A2F;--card:#2A4C3E;--moss:#4F7A3A;--sage:#DCE6D2;--cream:#F6F2E8;--amber:#E3A33A;--ink:#23312A;--muted:#5F6B63;--red:#B5651D}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;font-size:17px;line-height:1.4}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--dark);margin:0 0 .4em;line-height:1.2}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:15px 18px;font-weight:700;background:var(--dark);color:#fff;touch-action:manipulation}
+button.sec{background:#fff;color:var(--dark);border:2px solid var(--dark)}
+button.amb{background:var(--amber);color:var(--dark)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:inherit;width:100%;padding:12px;border:2px solid #cfd6c8;border-radius:10px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus{outline:none;border-color:var(--moss)}
+label{display:block;font-weight:700;font-size:.82em;letter-spacing:.06em;color:var(--red);margin:14px 0 6px;text-transform:uppercase}
+.wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px}
+.top{background:var(--dark);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
+.top b{color:var(--amber);letter-spacing:.08em;font-size:.78em}
+.top .t{font-family:Georgia,serif;font-size:1.25em;font-weight:700}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin:12px 0}
+.dark{background:var(--dark);color:#fff}
+.dark h1,.dark h2,.dark h3{color:#fff}
+.muted{color:var(--muted)}
+.small{font-size:.85em}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.pill{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--sage);color:var(--dark);font-weight:700;margin:3px;font-size:.95em}
+.pill.ok{background:var(--moss);color:#fff}
+.pill.bot{background:#ece7da;color:var(--muted)}
+.timer{font-family:Georgia,serif;font-weight:700;font-size:2.2em;color:var(--amber)}
+.bar{height:10px;background:#e6e1d3;border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--amber);transition:width .5s linear}
+.mail{border:2px solid var(--sage);border-radius:14px;overflow:hidden;background:#fff}
+.mail .h{background:var(--sage);padding:10px 16px;font-size:.85em;color:var(--muted)}
+.mail .s{font-family:Georgia,serif;font-weight:700;color:var(--dark);font-size:1.35em;line-height:1.25;padding:14px 16px 6px}
+.mail .b{padding:6px 16px 14px;white-space:pre-wrap;font-size:1.15em;line-height:1.45}
+.mail .qh{padding:8px 16px 0;font-size:.85em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-top:1px solid #eee}
+.mail ol{margin:0;padding:6px 16px 16px 38px;font-size:1.1em}
+.mail li{margin:6px 0}
+.tog{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid #cfd6c8;margin:8px 0;padding:16px;font-size:1.1em}
+.tog .ic{font-size:1.5em}
+.tog .pts{margin-left:auto;color:var(--muted);font-weight:700}
+.tog.on{background:var(--moss);border-color:var(--moss);color:#fff}
+.tog.on .pts{color:var(--sage)}
+.chip{background:#fff;color:var(--ink);border:2px solid #cfd6c8;padding:9px 13px;border-radius:999px;margin:4px;font-weight:600;font-size:.95em}
+.chip.on{background:var(--amber);border-color:var(--amber);color:var(--dark)}
+.role{border-left:6px solid var(--amber)}
+.rolehero{background:var(--dark);color:#fff;border-radius:16px;padding:22px 18px;text-align:center;margin:12px 0}
+.rolehero .ic{font-size:4em;line-height:1}
+.rolehero h1{color:#fff;font-size:2.3em;margin:.2em 0 .1em}
+.rolehero .q{font-family:Georgia,serif;font-style:italic;color:var(--sage);font-size:1.15em;margin-top:10px}
+.look li{margin:8px 0;font-size:1.08em}
+table{width:100%;border-collapse:collapse;font-size:.95em}
+th,td{padding:8px;border-bottom:1px solid #e3e0d5;text-align:left}
+th{color:var(--muted);font-size:.8em;text-transform:uppercase;letter-spacing:.05em}
+.status{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 14px;border-radius:999px;font-size:.85em;z-index:10}
+.big{font-size:1.15em}
+/* projektor */
+.host{font-size:18px}
+.host .wrap{max-width:1200px}
+.host h1{font-size:2.4em}
+.host .timer{font-size:4em}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.rank .n{width:34px;height:34px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.rank.win .n{background:var(--amber);color:var(--dark)}
+.rank .sc{margin-left:auto;font-weight:700;font-size:1.2em}
+.qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
+.code{font-family:Georgia,serif;font-size:3.2em;font-weight:700;letter-spacing:.15em;color:var(--amber)}
+.hero{font-family:Georgia,serif;font-size:3.4em;font-weight:700;color:var(--amber);margin:.2em 0}
+.votebar{height:26px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden;margin-top:8px}
+.votebar>i{display:block;height:100%;background:var(--amber)}
+.warn{background:#FBEFD6;border-left:5px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
+.rolemini{display:flex;gap:10px;align-items:flex-start}
+.rolemini .ic{font-size:1.8em}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= Roly ================= */
+const ROLES = [
+  {n:"Zavalený", i:"📥", d:"Denne mu príde 80 e-mailov. Otvorí len to, čo je zjavne dôležité.", q:"„Nemám čas. Prečo by som mal otvoriť práve toto?“",
+   k:["Predmet: je hneď jasné, o čo ide a prečo je to dôležité?","Úvod: dozvie sa to podstatné v prvej vete?","Otázky: sú rýchle na odpoveď?"], h:"Je z predmetu hneď jasné, prečo je to dôležité?"},
+  {n:"Skeptik", i:"🤨", d:"Nedôveruje výskumom a bojí sa, že výsledky poukážu na zlé hospodárenie obce.", q:"„Kto to chce vedieť a nepoužije to proti nám?“",
+   k:["Predmet: pôsobí seriózne, nie ako reklama alebo kontrola?","Úvod: je jasné, kto výskum robí (univerzita) a na čo?","Otázky: sú neutrálne, nenavádzajú a neobviňujú?"], h:"Pôsobí kampaň neutrálne a dôveryhodne?"},
+  {n:"Nadšenec", i:"😊", d:"Rád spolupracuje a téma ho baví, ale neznáša dlhé a nudné dotazníky.", q:"„Rád pomôžem, len nech to netrvá večnosť.“",
+   k:["Predmet: zaujme ho téma?","Úvod: je uvedené, koľko minút to potrvá?","Otázky: sú zaujímavé a k veci, nie zbytočné?"], h:"Je zrejmé, že to bude krátke a zaujímavé?"},
+  {n:"Malá obec", i:"🏡", d:"Úrad má len jedného zamestnanca. Na všetko je sám a nemá po ruke žiadne analýzy.", q:"„Toto číslo by som musel pol dňa hľadať.“",
+   k:["Predmet: je zrozumiteľný aj bez odborných pojmov?","Úvod: je písaný jednoducho, bez žargónu?","Otázky: vie na ne odpovedať z hlavy, bez hľadania v dokumentoch?"], h:"Zvládol by to vyplniť bez hľadania údajov?"},
+  {n:"Opatrný", i:"🛡️", d:"Dbá na pravidlá. Chce vedieť, kto zbiera dáta, na aký účel a či budú anonymné.", q:"„Čo sa stane s mojimi odpoveďami?“",
+   k:["Predmet: je jasné, od koho e-mail je?","Úvod: je uvedený účel a anonymita odpovedí?","Otázky: nepýtajú sa na citlivé veci zbytočne?"], h:"Je jasné, kto, prečo a čo sa stane s odpoveďami?"},
+  {n:"Na telefóne", i:"📱", d:"Číta všetko v mobile medzi stretnutiami a v aute. Dlhý text odloží „na neskôr“.", q:"„Ak to nezvládnem na jednej obrazovke, nevrátim sa k tomu.“",
+   k:["Predmet: je krátky, nezrežie sa v mobile?","Úvod: sú to naozaj krátke vety?","Otázky: dajú sa odkliknúť, nie vypisovať?"], h:"Dá sa to prečítať a vyplniť na malej obrazovke?"}
+];
+const TIPS = ["Krátke","Jasné","Dôveryhodné","Zaujímavé","Príliš dlhé","Nejasné","Žargón","Chýba účel","Chýba anonymita","Navádzajúce otázky","Neviem odpovedať"];
+const TABLE_NAMES = "ABCDEFGH";
+const LIM = {subject:90, intro:350, q:160};
+const PREFIX = "starosta30-v1-";
+
+const params = new URLSearchParams(location.search);
+const LOCAL = params.has("local");
+const app = document.getElementById("app");
+const store = LOCAL ? sessionStorage : localStorage; // v testovacom režime má každá karta vlastného hráča
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fmt = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+function baseUrl(){ return location.origin + location.pathname; }
+function joinUrl(code){ return baseUrl() + "?room=" + code + (LOCAL ? "&local" : ""); }
+
+/* ================= Spojenie (PeerJS; ?local = BroadcastChannel na test) ================= */
+function hostTransport(code, onMsg, onReady, onErr){
+  if (LOCAL) {
+    const bc = new BroadcastChannel(PREFIX + code);
+    bc.onmessage = e => { if (e.data && e.data.to === "host") onMsg(e.data.from, e.data.msg); };
+    setTimeout(onReady, 0);
+    return { send: (pid, msg) => bc.postMessage({to: pid, msg}) };
+  }
+  if (typeof Peer === "undefined") { setTimeout(() => onErr("Nepodarilo sa načítať knižnicu PeerJS (skontrolujte internet)."), 0); return { send(){} }; }
+  const conns = {};
+  let peer;
+  function start(){
+    peer = new Peer(PREFIX + code);
+    peer.on("open", onReady);
+    peer.on("connection", c => { c.on("data", d => { if (d && d.pid) { conns[d.pid] = c; onMsg(d.pid, d.msg); } }); });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
+    peer.on("error", e => {
+      if (e.type === "unavailable-id") { onErr("Kód hry sa ešte uvoľňuje, skúšam znova…"); setTimeout(() => { peer.destroy(); start(); }, 4000); }
+      else if (e.type !== "peer-unavailable") onErr("Chyba spojenia: " + e.type);
+    });
+  }
+  start();
+  return { send: (pid, msg) => { const c = conns[pid]; if (c && c.open) { try { c.send(msg); } catch(e){} } } };
+}
+
+function playerTransport(code, pid, onMsg, onStatus){
+  if (LOCAL) {
+    const bc = new BroadcastChannel(PREFIX + code);
+    bc.onmessage = e => { if (e.data && e.data.to === pid) onMsg(e.data.msg); };
+    setTimeout(() => onStatus(true), 0);
+    return { send: msg => bc.postMessage({to: "host", from: pid, msg}) };
+  }
+  if (typeof Peer === "undefined") { setTimeout(() => onStatus(false, "Nepodarilo sa načítať knižnicu PeerJS."), 0); return { send(){} }; }
+  let peer = new Peer(), conn = null, timer = null;
+  function connect(){
+    clearTimeout(timer);
+    if (peer.destroyed) { peer = new Peer(); peer.on("open", connect); bind(); return; }
+    if (peer.disconnected) { try { peer.reconnect(); } catch(e){} }
+    conn = peer.connect(PREFIX + code, {reliable: true});
+    conn.on("open", () => { onStatus(true); api.onOpen && api.onOpen(); });
+    conn.on("data", onMsg);
+    conn.on("close", () => { onStatus(false); timer = setTimeout(connect, 2000); });
+    conn.on("error", () => { onStatus(false); timer = setTimeout(connect, 3000); });
+  }
+  function bind(){ peer.on("error", e => { onStatus(false, e.type === "peer-unavailable" ? "Hra s týmto kódom sa nenašla. Skúšam znova…" : null); timer = setTimeout(connect, 3000); }); }
+  peer.on("open", connect); bind();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && (!conn || !conn.open)) connect(); });
+  const api = { send: msg => { if (conn && conn.open) { try { conn.send({pid, msg}); return true; } catch(e){} } return false; } };
+  return api;
+}
+
+/* ================= Herná logika ================= */
+function splitTables(ids){
+  const n = ids.length, k = n <= 7 ? 1 : Math.ceil(n / 6);
+  const sh = shuffle(ids), tables = Array.from({length: k}, () => []);
+  sh.forEach((id, i) => tables[i % k].push(id));
+  return tables;
+}
+function targetOf(S, pid, round){
+  const t = S.tables.find(t => t.includes(pid)); if (!t) return null;
+  const n = t.length; if (round < 1 || round > n - 1) return null;
+  return t[(t.indexOf(pid) + round) % n];
+}
+function maxRounds(S){ return Math.max(0, ...S.tables.map(t => t.length - 1)); }
+function scoreOf(S, pid){
+  const r = S.ratings[pid] || {}; let sc = 0, v = 0, d = 0, o = 0;
+  Object.values(r).forEach(x => { sc += (x.o ? 1 : 0) + (x.d ? 1 : 0) + (x.v ? 2 : 0); v += x.v ? 1 : 0; d += x.d ? 1 : 0; o += x.o ? 1 : 0; });
+  return {sc, v, d, o, raters: Object.keys(r).length};
+}
+function hasCampaign(p){ const c = p && p.campaign; return !!(c && (c.subject || "").trim()); }
+function tableRanking(S, t){
+  return t.map(pid => ({pid, name: S.players[pid].name, ...scoreOf(S, pid), max: (t.length - 1) * 4, hasCampaign: hasCampaign(S.players[pid])}))
+    .sort((a, b) => b.sc - a.sc || b.v - a.v || b.d - a.d);
+}
+function tableWinners(S, t){
+  const r = tableRanking(S, t).filter(x => x.hasCampaign); if (!r.length) return [];
+  const top = r[0]; return r.filter(x => x.sc === top.sc && x.v === top.v && x.d === top.d).map(x => x.pid);
+}
+
+const HKEY = "starosta-host" + (LOCAL ? "-local" : "");
+const Host = {
+  S: null, tx: null, err: "", ready: false,
+  init(){
+    const saved = localStorage.getItem(HKEY);
+    this.S = saved ? JSON.parse(saved) : this.fresh();
+    this.S.settings = Object.assign({write: 10, role: 90, round: 90}, this.S.settings || {});
+    this.S.ready = this.S.ready || {};
+    this.connect();
+    setInterval(() => this.tick(), 500);
+    document.body.classList.add("host");
+    this.render();
+  },
+  fresh(){ return {code: rid(4), phase: "lobby", players: {}, order: [], tables: [], roles: {}, ready: {}, round: 0, endsAt: 0, ratings: {}, votes: {}, finalists: [], settings: {write: 10, role: 90, round: 90}, winners: []}; },
+  connect(){
+    this.ready = false;
+    this.tx = hostTransport(this.S.code, (pid, m) => this.onMsg(pid, m), () => { this.ready = true; this.err = ""; this.render(); }, e => { this.err = e; this.render(); });
+  },
+  save(){ localStorage.setItem(HKEY, JSON.stringify(this.S)); },
+  changed(){ this.save(); this.broadcast(); this.render(); },
+  broadcast(){ Object.keys(this.S.players).forEach(pid => { if (!this.S.players[pid].bot) this.tx.send(pid, {t: "view", v: this.viewFor(pid), now: Date.now()}); }); },
+  onMsg(pid, m){
+    const S = this.S; if (!m || !pid) return;
+    if (m.t === "join") {
+      const name = String(m.name || "").trim().slice(0, 30);
+      if (!S.players[pid]) {
+        if (!name) return;
+        if (!["lobby", "writing"].includes(S.phase)) { this.tx.send(pid, {t: "view", v: {phase: "late"}, now: Date.now()}); return; }
+        S.players[pid] = {name, campaign: null, submitted: false};
+        S.order.push(pid);
+      } else if (name) S.players[pid].name = name;
+      this.changed(); return;
+    }
+    const p = S.players[pid]; if (!p) { this.tx.send(pid, {t: "view", v: {phase: "unknown"}, now: Date.now()}); return; }
+    if (m.t === "hello") { this.tx.send(pid, {t: "view", v: this.viewFor(pid), now: Date.now()}); return; }
+    if (m.t === "campaign" && ["lobby", "writing"].includes(S.phase)) {
+      const c = m.c || {};
+      p.campaign = {subject: String(c.subject || "").slice(0, LIM.subject), intro: String(c.intro || "").slice(0, LIM.intro), q: [0, 1, 2].map(i => String((c.q || [])[i] || "").slice(0, LIM.q))};
+      if (m.final) p.submitted = true;
+      this.changed(); return;
+    }
+    if (m.t === "ready" && S.phase === "roles") {
+      S.ready[pid] = true; this.changed();
+      if (this.allReady()) { S.endsAt = Math.min(S.endsAt, Date.now() + 3000); this.save(); this.broadcast(); }
+      return;
+    }
+    if (m.t === "rate" && S.phase === "rating" && m.round === S.round) {
+      const target = targetOf(S, pid, S.round); if (!target || target !== m.target) return;
+      const o = !!m.o, d = o && !!m.d, v = d && !!m.v;
+      (S.ratings[target] = S.ratings[target] || {})[pid] = {o, d, v, tips: (m.tips || []).filter(x => TIPS.includes(x)).slice(0, 2), role: S.roles[pid]};
+      this.changed();
+      if (this.roundComplete()) { S.endsAt = Math.min(S.endsAt, Date.now() + 2000); this.save(); this.broadcast(); }
+      return;
+    }
+    if (m.t === "vote" && S.phase === "final" && !S.finalists.includes(pid) && S.finalists.includes(m.choice)) {
+      S.votes[pid] = m.choice; this.changed();
+      if (this.allVoted()) setTimeout(() => { if (this.S.phase === "final") this.finish(); }, 1500);
+    }
+  },
+  allReady(){ const ids = Object.keys(this.S.roles); return ids.length > 0 && ids.every(pid => this.S.ready[pid]); },
+  roundComplete(){
+    const S = this.S;
+    return Object.keys(S.players).every(pid => { const t = targetOf(S, pid, S.round); return !t || (S.ratings[t] && S.ratings[t][pid]) || !hasCampaign(S.players[t]); });
+  },
+  voters(){ return Object.keys(this.S.players).filter(pid => !this.S.finalists.includes(pid)); },
+  allVoted(){ const v = this.voters(); return v.length > 0 && v.every(pid => this.S.votes[pid]); },
+  tick(){
+    const S = this.S, now = Date.now();
+    this.runBots();
+    if (S.phase === "writing" && now >= S.endsAt) this.toRoles();
+    else if (S.phase === "roles" && now >= S.endsAt) this.startRating();
+    else if (S.phase === "rating" && now >= S.endsAt) this.nextRound();
+    if (["writing", "roles", "rating"].includes(S.phase)) this.renderTimer();
+  },
+  /* --- prechody fáz --- */
+  startWriting(){ const S = this.S; S.phase = "writing"; S.endsAt = Date.now() + S.settings.write * 60000; this.changed(); },
+  addTime(sec){ this.S.endsAt += sec * 1000; this.changed(); },
+  toRoles(){
+    const S = this.S; const ids = S.order.filter(id => S.players[id]);
+    S.tables = splitTables(ids); S.roles = {}; S.ready = {};
+    S.tables.forEach(t => { const r = shuffle([0,1,2,3,4,5]); t.forEach((pid, i) => S.roles[pid] = r[i % 6]); });
+    S.phase = "roles"; S.endsAt = Date.now() + S.settings.role * 1000; this.changed();
+  },
+  startRating(){ const S = this.S; S.phase = "rating"; S.round = 1; S.ratings = {}; S.endsAt = Date.now() + S.settings.round * 1000; this.changed(); },
+  nextRound(){
+    const S = this.S;
+    if (S.round < maxRounds(S)) { S.round++; S.endsAt = Date.now() + S.settings.round * 1000; this.changed(); }
+    else { S.phase = "tableResults"; S.endsAt = 0; this.changed(); }
+  },
+  startFinal(){
+    const S = this.S; S.finalists = S.tables.flatMap(t => tableWinners(S, t)); S.votes = {};
+    if (S.finalists.length <= 1 || S.tables.length === 1) { S.winners = S.finalists; S.phase = "done"; }
+    else S.phase = "final";
+    this.changed();
+  },
+  finish(){
+    const S = this.S, cnt = {}; S.finalists.forEach(f => cnt[f] = 0);
+    Object.values(S.votes).forEach(c => cnt[c] = (cnt[c] || 0) + 1);
+    const mx = Math.max(...Object.values(cnt)); S.winners = S.finalists.filter(f => cnt[f] === mx);
+    S.phase = "done"; this.changed();
+  },
+  reset(){ if (!confirm("Naozaj začať novú hru? Aktuálna hra sa vymaže.")) return; localStorage.removeItem(HKEY); location.reload(); },
+  addBots(n){
+    const names = ["Test Anna","Test Boris","Test Cyril","Test Dana","Test Ema","Test Filip","Test Gabo","Test Hana","Test Igor","Test Jana","Test Karol"];
+    for (let i = 0; i < n; i++) { const pid = "bot-" + rid(5); const nm = names[Object.keys(this.S.players).length % names.length]; this.S.players[pid] = {name: nm, bot: true, campaign: null, submitted: false}; this.S.order.push(pid); }
+    this.changed();
+  },
+  runBots(){
+    const S = this.S; let ch = false;
+    Object.entries(S.players).forEach(([pid, p]) => {
+      if (!p.bot) return;
+      if (S.phase === "writing" && !p.submitted) {
+        const topics = ["miestne dane","participatívny rozpočet","odpadové hospodárstvo","spoluprácu obcí","digitalizáciu úradov","verejné obstarávanie"];
+        const tp = topics[Math.floor(Math.random() * topics.length)];
+        p.campaign = {subject: "Univerzitný prieskum: " + tp + " (5 minút)", intro: "Dobrý deň, som študent/ka a v diplomovej práci skúmam " + tp + ". Vyplnenie trvá 5 minút a odpovede sú anonymné.", q: ["Ako hodnotíte " + tp + " vo vašej obci? (1–5)", "Čo vám pri tom najviac chýba?", "Plánujete zmeny v najbližších 2 rokoch?"]};
+        p.submitted = true; ch = true;
+      }
+      if (S.phase === "roles" && !S.ready[pid] && Math.random() < .15) { S.ready[pid] = true; ch = true; if (this.allReady()) S.endsAt = Math.min(S.endsAt, Date.now() + 3000); }
+      if (S.phase === "rating") {
+        const t = targetOf(S, pid, S.round);
+        if (t && hasCampaign(S.players[t]) && !(S.ratings[t] && S.ratings[t][pid]) && Date.now() > S.endsAt - S.settings.round * 1000 + 2500 + Math.random() * 3000) {
+          const o = Math.random() < .85, d = o && Math.random() < .7, v = d && Math.random() < .6;
+          (S.ratings[t] = S.ratings[t] || {})[pid] = {o, d, v, tips: [TIPS[Math.floor(Math.random() * TIPS.length)]], role: S.roles[pid]}; ch = true;
+          if (this.roundComplete()) S.endsAt = Math.min(S.endsAt, Date.now() + 2000);
+        }
+      }
+      if (S.phase === "final" && !S.finalists.includes(pid) && !S.votes[pid]) { S.votes[pid] = S.finalists[Math.floor(Math.random() * S.finalists.length)]; ch = true; if (this.allVoted()) setTimeout(() => { if (this.S.phase === "final") this.finish(); }, 1500); }
+    });
+    if (ch) this.changed();
+  },
+  /* --- čo vidí hráč --- */
+  feedback(pid){
+    const S = this.S, r = S.ratings[pid] || {};
+    const rows = Object.values(r).map(x => ({role: x.role, o: x.o, d: x.d, v: x.v, tips: x.tips, pts: (x.o?1:0) + (x.d?1:0) + (x.v?2:0)}));
+    const t = S.tables.find(t => t.includes(pid)) || [];
+    const rank = tableRanking(S, t), pos = rank.findIndex(x => x.pid === pid) + 1;
+    return {rows, score: scoreOf(S, pid).sc, max: (t.length - 1) * 4, pos, of: t.length};
+  },
+  viewFor(pid){
+    const S = this.S, p = S.players[pid]; if (!p) return {phase: "unknown"};
+    const v = {phase: S.phase, name: p.name, endsAt: S.endsAt, code: S.code};
+    const ti = S.tables.findIndex(t => t.includes(pid));
+    if (ti >= 0) { v.table = TABLE_NAMES[ti]; v.role = S.roles[pid]; }
+    if (["lobby", "writing"].includes(S.phase)) { v.campaign = p.campaign; v.submitted = p.submitted; }
+    if (S.phase === "roles") { v.ready = !!S.ready[pid]; v.roleLen = S.settings.role; v.readyN = Object.keys(S.ready).length; v.total = Object.keys(S.roles).length; v.rounds = S.tables[ti] ? S.tables[ti].length - 1 : 0; v.roundLen = S.settings.round; }
+    if (S.phase === "rating") {
+      v.round = S.round; v.rounds = S.tables[ti] ? S.tables[ti].length - 1 : 0; v.roundLen = S.settings.round;
+      const t = targetOf(S, pid, S.round);
+      if (t) { v.target = t; v.targetCampaign = hasCampaign(S.players[t]) ? S.players[t].campaign : null; v.done = S.ratings[t] && S.ratings[t][pid] || null; }
+    }
+    if (["tableResults", "final", "done"].includes(S.phase)) {
+      v.fb = this.feedback(pid);
+      v.tableWinner = S.tables[ti] ? tableWinners(S, S.tables[ti]).includes(pid) : false;
+      v.multiTable = S.tables.length > 1;
+    }
+    if (S.phase === "final") {
+      v.finalists = S.finalists.map(f => ({pid: f, name: S.players[f].name, c: S.players[f].campaign}));
+      v.isFinalist = S.finalists.includes(pid); v.myVote = S.votes[pid] || null;
+    }
+    if (S.phase === "done") { v.winners = S.winners.map(w => S.players[w].name); v.iWon = S.winners.includes(pid); }
+    return v;
+  },
+  /* --- projektor --- */
+  renderTimer(){
+    const S = this.S;
+    const el = document.getElementById("htimer"); if (el) el.textContent = fmt(S.endsAt - Date.now());
+    const bar = document.getElementById("hbar");
+    const len = S.phase === "rating" ? S.settings.round : S.phase === "roles" ? S.settings.role : 0;
+    if (bar && len) bar.style.width = Math.max(0, (S.endsAt - Date.now()) / (len * 10)) + "%";
+  },
+  render(){
+    const S = this.S, ps = S.order.filter(id => S.players[id]).map(id => ({id, ...S.players[id]}));
+    let h = `<div class="top"><div><b>HRA · VYUČUJÚCA</b><div class="t">Starosta má 30 sekúnd</div></div><div class="row"><span class="pill">Kód: ${S.code}</span><button class="sec" onclick="Host.reset()">Nová hra</button></div></div><div class="wrap">`;
+    if (this.err) h += `<div class="warn">${esc(this.err)}</div>`;
+    if (S.phase === "lobby") {
+      h += `<div class="grid g2"><div class="card dark center"><h2>Pripojte sa mobilom</h2><div>Otvorte v mobile stránku</div><p class="big" style="word-break:break-all;color:var(--sage);margin:.3em 0 1em"><b>${esc(baseUrl() + (LOCAL ? "?local" : ""))}</b></p><div>a zadajte kód hry</div><div class="code">${S.code}</div>${this.ready ? "" : '<p class="small">Pripájam sa k serveru…</p>'}</div>
+      <div class="card"><h2>Hráči (${ps.length})</h2><div>${ps.map(p => `<span class="pill ${p.bot ? "bot" : ""}">${esc(p.name)}</span>`).join("") || '<p class="muted">Zatiaľ nikto…</p>'}</div>
+      <h3 style="margin-top:18px">Nastavenia</h3><div class="row">
+        <div class="grow"><label>Písanie (min)</label><input type="number" min="1" max="30" value="${S.settings.write}" onchange="Host.S.settings.write=+this.value||10;Host.save()"></div>
+        <div class="grow"><label>Čítanie roly (s)</label><input type="number" min="30" max="300" value="${S.settings.role}" onchange="Host.S.settings.role=+this.value||90;Host.save()"></div>
+        <div class="grow"><label>Jedno hodnotenie (s)</label><input type="number" min="30" max="300" value="${S.settings.round}" onchange="Host.S.settings.round=+this.value||90;Host.save()"></div></div>
+      <p class="small muted">Rozdelenie do stolov je automatické: do 7 hráčov 1 stôl, inak po 4–6 hráčov za stolom. Ak všetci skončia skôr, hra pokračuje hneď.</p>
+      <div class="row" style="margin-top:12px"><button class="amb grow" ${ps.length < 3 ? "disabled" : ""} onclick="Host.startWriting()">Začať písanie ▶</button><button class="sec" onclick="Host.addBots(5)">+5 testovacích hráčov</button></div>
+      ${ps.length < 3 ? '<p class="small muted">Na štart treba aspoň 3 hráčov.</p>' : ""}</div></div>`;
+    } else if (S.phase === "writing") {
+      const done = ps.filter(p => p.submitted).length;
+      h += `<div class="card dark center"><h3>Píšte kampaň: predmet e-mailu, prvé dve vety a 3 otázky</h3><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><p>Odoslané: <b>${done} / ${ps.length}</b></p></div>
+      <div class="card"><div>${ps.map(p => `<span class="pill ${p.submitted ? "ok" : (hasCampaign(p) ? "" : "bot")}">${p.submitted ? "✓ " : (hasCampaign(p) ? "✎ " : "… ")}${esc(p.name)}</span>`).join("")}</div>
+      <p class="small muted">✓ odoslané · ✎ rozpísané (na konci sa použije koncept) · … zatiaľ nič</p>
+      <div class="row"><button class="sec" onclick="Host.addTime(60)">+1 minúta</button><button class="amb" onclick="Host.toRoles()">Ukončiť písanie ▶</button></div></div>`;
+    } else if (S.phase === "roles") {
+      const rd = Object.keys(S.ready).length, tot = Object.keys(S.roles).length;
+      h += `<div class="card dark center"><h2>Prečítajte si svoju tajnú rolu v mobile</h2><p class="big">Hodnotiť budete očami tejto roly, nie podľa seba. Rolu nikomu neukazujte.</p><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><div class="bar" style="max-width:600px;margin:10px auto"><i id="hbar" style="width:100%"></i></div><p class="big">Pripravení: <b>${rd} / ${tot}</b></p></div>
+      <div class="grid g2">${S.tables.map((t, i) => `<div class="card"><h2>Stôl ${TABLE_NAMES[i]}</h2>${t.map(pid => `<div class="rank"><div class="n">${t.indexOf(pid) + 1}</div><div class="grow">${esc(S.players[pid].name)}${hasCampaign(S.players[pid]) ? "" : ' <span class="small muted">(bez kampane)</span>'}</div>${S.ready[pid] ? '<span class="pill ok">✓ pripravený</span>' : '<span class="pill bot">číta…</span>'}</div>`).join("")}</div>`).join("")}</div>
+      <p class="muted">Hodnotenie začne automaticky, keď sú všetci pripravení alebo keď vyprší čas. Potom ${maxRounds(S)} kolá po ${S.settings.round} s.</p>
+      <div class="row"><button class="sec" onclick="Host.addTime(30)">+30 sekúnd</button><button class="amb" onclick="Host.startRating()">Spustiť hodnotenie hneď ▶</button></div>`;
+    } else if (S.phase === "rating") {
+      const exp = Object.keys(S.players).filter(pid => { const t = targetOf(S, pid, S.round); return t && hasCampaign(S.players[t]); });
+      const got = exp.filter(pid => { const t = targetOf(S, pid, S.round); return S.ratings[t] && S.ratings[t][pid]; });
+      h += `<div class="card dark center"><h2>Kolo ${S.round} / ${maxRounds(S)}</h2><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><div class="bar" style="max-width:600px;margin:10px auto"><i id="hbar" style="width:100%"></i></div><p class="big">Hodnotenia: <b>${got.length} / ${exp.length}</b></p></div>
+      <div class="grid g2">${S.tables.map((t, i) => `<div class="card"><h3>Stôl ${TABLE_NAMES[i]}</h3>${t.map(pid => { const tg = targetOf(S, pid, S.round); const ok = tg && S.ratings[tg] && S.ratings[tg][pid]; return `<span class="pill ${ok ? "ok" : ""}">${ok ? "✓ " : (tg ? "" : "– ")}${esc(S.players[pid].name)}</span>`; }).join("")}</div>`).join("")}</div>
+      <div class="row"><button class="sec" onclick="Host.addTime(30)">+30 sekúnd</button><button class="sec" onclick="Host.nextRound()">Ďalšie kolo ▶</button></div>`;
+    } else if (S.phase === "tableResults") {
+      h += `<h1>Výsledky stolov</h1><div class="grid g2">${S.tables.map((t, i) => { const w = tableWinners(S, t); return `<div class="card"><h2>Stôl ${TABLE_NAMES[i]}</h2>${tableRanking(S, t).map((x, k) => `<div class="rank ${w.includes(x.pid) ? "win" : ""}"><div class="n">${k + 1}</div><div>${esc(x.name)}${w.includes(x.pid) ? " 🏆" : ""}<div class="small muted">Otvoril by: ${x.o}× · Dočítal by: ${x.d}× · Vyplnil by: ${x.v}×</div></div><div class="sc">${x.sc} / ${x.max}</div></div>`).join("")}</div>`; }).join("")}</div>
+      <p class="muted">Pri rovnosti bodov rozhoduje počet „Vyplnil by“, potom „Dočítal“. Ak je stále zhoda, postupujú obaja.</p>
+      <button class="amb big" onclick="Host.startFinal()">${S.tables.length > 1 ? "Spustiť finále ▶" : "Vyhlásiť víťaza ▶"}</button>`;
+    } else if (S.phase === "final") {
+      const voters = this.voters(), n = Object.keys(S.votes).length;
+      h += `<h1>Finále</h1><p class="big muted">Ste zavalený starosta. Ktorý e-mail by ste otvorili? Hlasujte v mobile.</p><div class="grid g2">${S.finalists.map((f, i) => { const c = S.players[f].campaign; return `<div class="card dark"><div class="small" style="color:var(--amber);font-weight:700">FINALISTA ${i + 1} · ${esc(S.players[f].name)}</div><h2 style="margin-top:8px">${esc(c.subject)}</h2><p class="big" style="white-space:pre-wrap">${esc(c.intro)}</p></div>`; }).join("")}</div>
+      <div class="card center"><div class="big">Hlasovalo: <b>${n} / ${voters.length}</b></div><p class="small muted">Výsledok sa ukáže po skončení hlasovania.</p><button class="amb" onclick="Host.finish()">Ukončiť hlasovanie ▶</button></div>`;
+    } else if (S.phase === "done") {
+      const cnt = {}; Object.values(S.votes).forEach(c => cnt[c] = (cnt[c] || 0) + 1); const tot = Object.keys(S.votes).length || 1;
+      h += `<div class="card dark center"><div style="font-size:3em">🏆</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em">${S.winners.length > 1 ? "VÍŤAZI" : "VÍŤAZ"}</div><div class="hero">${S.winners.map(w => esc(S.players[w].name)).join(" & ") || "–"}</div>
+      ${S.winners.map(w => `<h2>„${esc(S.players[w].campaign.subject)}“</h2>`).join("")}</div>`;
+      if (S.tables.length > 1 && S.finalists.length > 1) h += `<div class="card dark">${S.finalists.map(f => `<div style="margin:10px 0"><b>${esc(S.players[f].name)}</b> – ${cnt[f] || 0} hlasov<div class="votebar"><i style="width:${(cnt[f] || 0) / tot * 100}%"></i></div></div>`).join("")}</div>`;
+      h += `<div class="card"><h3>Na diskusiu</h3><ol class="big"><li>Prečo vyhral práve tento predmet e-mailu?</li><li>Ktorý typ starostu bolo najťažšie presvedčiť? (každý to vidí vo svojom mobile)</li><li>Čo si vo svojej kampani zmeníš po dnešku?</li></ol></div>`;
+    }
+    h += "</div>";
+    app.innerHTML = h;
+  }
+};
+
+/* ================= Hráč (mobil) ================= */
+const Player = {
+  code: null, pid: null, name: "", v: null, offset: 0, tx: null, online: false, statusMsg: "",
+  draft: null, sel: {o: false, d: false, v: false, tips: []}, selKey: "", sendT: null,
+  init(code){
+    this.code = code.toUpperCase();
+    this.pid = store.getItem("starosta-pid-" + this.code) || ("p-" + rid(8));
+    store.setItem("starosta-pid-" + this.code, this.pid);
+    this.name = store.getItem("starosta-name") || "";
+    this.joined = store.getItem("starosta-joined-" + this.code) === "1";
+    this.draft = JSON.parse(store.getItem("starosta-draft-" + this.code) || "null") || {subject: "", intro: "", q: ["", "", ""]};
+    this.tx = playerTransport(this.code, this.pid, m => this.onMsg(m), (ok, msg) => { this.online = ok; this.statusMsg = msg || ""; this.renderStatus(); });
+    this.tx.onOpen = () => { if (this.joined) this.tx.send({t: "join", name: this.name}); this.tx.send({t: "hello"}); };
+    if (LOCAL) setTimeout(() => this.tx.onOpen(), 50);
+    setInterval(() => this.tick(), 500);
+    this.render();
+  },
+  now(){ return Date.now() + this.offset; },
+  onMsg(m){
+    if (m.t !== "view") return;
+    this.offset = m.now - Date.now();
+    const prev = this.v; this.v = m.v;
+    if (m.v.phase === "unknown" && this.joined) { this.joined = false; store.removeItem("starosta-joined-" + this.code); }
+    const key = m.v.phase + ":" + (m.v.round || "") + ":" + (m.v.target || "");
+    if (key !== this.selKey) { this.selKey = key; this.sel = m.v.done ? {...m.v.done, tips: [...(m.v.done.tips || [])]} : {o: false, d: false, v: false, tips: []}; this.autoSent = false; if (prev && prev.phase !== m.v.phase) window.scrollTo(0, 0); }
+    if (m.v.campaign && !this.draftTouched) this.draft = {subject: m.v.campaign.subject, intro: m.v.campaign.intro, q: [...m.v.campaign.q]};
+    if (prev && prev.phase === "writing" && m.v.phase === "writing" && document.getElementById("f-subject")) { this.updateWritingMeta(); return; }
+    if (prev && prev.phase === "rating" && m.v.phase === "rating" && prev.round === m.v.round && !m.v.done && document.getElementById("ratebox")) return; // neprekresľovať počas hodnotenia
+    if (prev && prev.phase === "roles" && m.v.phase === "roles" && prev.ready === m.v.ready && document.getElementById("rolepage")) { const r = document.getElementById("readyN"); if (r) r.textContent = m.v.readyN + " / " + m.v.total; return; }
+    this.render();
+  },
+  join(){
+    const n = document.getElementById("nm").value.trim();
+    if (!n) return;
+    this.name = n; this.joined = true; this.v = null;
+    store.setItem("starosta-name", n); store.setItem("starosta-joined-" + this.code, "1");
+    this.tx.send({t: "join", name: n}); this.render();
+  },
+  field(k, i, el){
+    this.draftTouched = true;
+    if (k === "q") this.draft.q[i] = el.value; else this.draft[k] = el.value;
+    store.setItem("starosta-draft-" + this.code, JSON.stringify(this.draft));
+    const cnt = el.parentElement.querySelector(".cnt"); if (cnt) cnt.textContent = el.value.length + " / " + el.maxLength;
+    clearTimeout(this.sendT); this.sendT = setTimeout(() => this.tx.send({t: "campaign", c: this.draft}), 1200);
+  },
+  submitCampaign(){
+    if (!this.draft.subject.trim()) { alert("Vyplň aspoň predmet e-mailu."); return; }
+    clearTimeout(this.sendT); this.tx.send({t: "campaign", c: this.draft, final: true});
+    if (this.v) this.v.submitted = true; this.updateWritingMeta();
+  },
+  setReady(){ this.tx.send({t: "ready"}); if (this.v) this.v.ready = true; this.render(); },
+  toggle(k){
+    const s = this.sel;
+    if (k === "o") { s.o = !s.o; if (!s.o) s.d = s.v = false; }
+    if (k === "d") { s.d = !s.d; if (s.d) s.o = true; else s.v = false; }
+    if (k === "v") { s.v = !s.v; if (s.v) s.o = s.d = true; }
+    this.renderRateControls();
+  },
+  tip(t){ const a = this.sel.tips, i = a.indexOf(t); if (i >= 0) a.splice(i, 1); else { if (a.length >= 2) a.shift(); a.push(t); } this.renderRateControls(); },
+  sendRating(){
+    const v = this.v; if (!v || !v.target) return;
+    this.tx.send({t: "rate", round: v.round, target: v.target, o: this.sel.o, d: this.sel.d, v: this.sel.v, tips: this.sel.tips});
+    v.done = {...this.sel}; this.render();
+  },
+  vote(pid){ this.tx.send({t: "vote", choice: pid}); this.v.myVote = pid; this.render(); },
+  tick(){
+    const v = this.v; if (!v) return;
+    const el = document.getElementById("ptimer"); if (el && v.endsAt) el.textContent = fmt(v.endsAt - this.now());
+    const bar = document.getElementById("pbar");
+    const len = v.phase === "rating" ? v.roundLen : v.phase === "roles" ? v.roleLen : 0;
+    if (bar && len) bar.style.width = Math.max(0, (v.endsAt - this.now()) / (len * 10)) + "%";
+    if (v.phase === "rating" && v.targetCampaign && !v.done && !this.autoSent && v.endsAt - this.now() < 1200) { this.autoSent = true; this.sendRating(); }
+  },
+  renderStatus(){
+    let el = document.getElementById("status");
+    if (this.online || !this.joined) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "status"; el.className = "status"; document.body.appendChild(el); }
+    el.textContent = this.statusMsg || "Spojenie prerušené – obnovujem…";
+  },
+  updateWritingMeta(){
+    const el = document.getElementById("wmeta"); if (!el) return;
+    el.innerHTML = this.v && this.v.submitted ? '<span class="pill ok">✓ Odoslané</span> <span class="small muted">Do konca času môžeš ešte upravovať a odoslať znova.</span>' : '<span class="small muted">Koncept sa ukladá priebežne. Na konci času sa použije automaticky.</span>';
+  },
+  header(sub){ return `<div class="top"><div><b>${esc(sub || "STAROSTA MÁ 30 SEKÚND")}</b><div class="t">${esc(this.name || "Starosta má 30 sekúnd")}</div></div>${this.v && this.v.table ? `<span class="pill">Stôl ${this.v.table}</span>` : ""}</div>`; },
+  roleMini(r){
+    const R = ROLES[r]; if (!R) return "";
+    return `<details class="card role"><summary class="rolemini" style="list-style:none;cursor:pointer"><span class="ic">${R.i}</span><div class="grow"><b>Si: ${R.n}</b><div class="small muted">${esc(R.h)}</div></div><span class="small muted">▼</span></summary><ul class="look small" style="margin:10px 0 0;padding-left:20px">${R.k.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+  },
+  mail(c){ return `<div class="mail"><div class="h">Pre: starosta@obec.sk</div><div class="s">${esc(c.subject)}</div><div class="b">${esc(c.intro)}</div>${c.q.some(x => x.trim()) ? `<div class="qh">Otázky z dotazníka</div><ol>${c.q.filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>`; },
+  rateControls(){
+    const s = this.sel;
+    return `<h3 style="margin-top:18px">Ako starosta by si…</h3>
+      <button class="tog ${s.o ? "on" : ""}" onclick="Player.toggle('o')"><span class="ic">📬</span><span>otvoril e-mail</span><span class="pts">+1</span></button>
+      <button class="tog ${s.d ? "on" : ""}" onclick="Player.toggle('d')"><span class="ic">📖</span><span>dočítal úvod</span><span class="pts">+1</span></button>
+      <button class="tog ${s.v ? "on" : ""}" onclick="Player.toggle('v')"><span class="ic">✅</span><span>vyplnil dotazník</span><span class="pts">+2</span></button>
+      <h3 style="margin-top:16px">Rýchly tip <span class="small muted">(max 2, nepovinné)</span></h3><div>${TIPS.map(t => `<button class="chip ${s.tips.includes(t) ? "on" : ""}" onclick="Player.tip('${t}')">${t}</button>`).join("")}</div>
+      <button class="amb" style="width:100%;margin-top:18px" onclick="Player.sendRating()">Odoslať hodnotenie ▶</button><p class="small muted center">Ak nestihneš, odošle sa automaticky to, čo máš označené.</p>`;
+  },
+  renderRateControls(){ const el = document.getElementById("ratectl"); if (el) el.innerHTML = this.rateControls(); },
+  feedback(fb){
+    if (!fb) return "";
+    const rows = fb.rows.slice().sort((a, b) => a.pts - b.pts);
+    const low = rows.length ? ROLES[rows[0].role] : null;
+    const tips = {}; fb.rows.forEach(r => (r.tips || []).forEach(t => tips[t] = (tips[t] || 0) + 1));
+    return `<div class="card"><h2>Tvoje skóre: ${fb.score} / ${fb.max}</h2><p class="muted">${fb.pos}. miesto zo ${fb.of} pri stole</p>
+      <table><tr><th>Rola</th><th>Otvoril</th><th>Dočítal</th><th>Vyplnil</th><th>Body</th></tr>${fb.rows.map(r => `<tr><td>${ROLES[r.role] ? ROLES[r.role].i + " " + ROLES[r.role].n : "?"}</td><td>${r.o ? "✓" : "–"}</td><td>${r.d ? "✓" : "–"}</td><td>${r.v ? "✓" : "–"}</td><td><b>${r.pts}</b></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Žiadne hodnotenia</td></tr>'}</table>
+      ${low && rows[0].pts < 4 ? `<p style="margin-top:12px"><b>Najmenej si presvedčil:</b> ${low.i} ${low.n}<br><span class="small muted">${esc(low.h)}</span></p>` : ""}
+      ${Object.keys(tips).length ? `<p><b>Tipy od spolužiakov:</b><br>${Object.entries(tips).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="pill">${esc(t)}${n > 1 ? " ×" + n : ""}</span>`).join("")}</p>` : ""}</div>`;
+  },
+  render(){
+    const v = this.v;
+    if (!this.joined) {
+      app.innerHTML = `${this.header("PRIPOJENIE · KÓD " + this.code)}<div class="wrap"><div class="card"><h1>Vitaj v hre!</h1><p class="muted">Zadaj svoje meno, aby ťa spolužiaci a vyučujúca spoznali.</p><label for="nm">Meno</label><input id="nm" maxlength="30" value="${esc(this.name)}" autocomplete="given-name" onkeydown="if(event.key==='Enter')Player.join()"><button class="amb" style="width:100%;margin-top:14px" onclick="Player.join()">Pripojiť sa ▶</button></div></div>`;
+      this.renderStatus(); return;
+    }
+    let h = "";
+    if (!v) h = `${this.header()}<div class="wrap"><div class="card center"><h2>Pripájam sa…</h2><p class="muted">Ak to trvá dlho, skontroluj kód hry alebo internet.</p></div></div>`;
+    else if (v.phase === "late") h = `${this.header()}<div class="wrap"><div class="card"><h2>Hra už beží</h2><p>Do rozohratej hry sa už nedá pridať. Sleduj ju na projektore. 🙂</p></div></div>`;
+    else if (v.phase === "unknown") { this.joined = false; return this.render(); }
+    else if (v.phase === "lobby") h = `${this.header()}<div class="wrap"><div class="card center"><div style="font-size:3em">✅</div><h2>Si v hre, ${esc(v.name)}!</h2><p class="muted">Počkaj, kým vyučujúca spustí písanie kampane.</p></div><div class="card"><h3>Čo ťa čaká</h3><ol><li>Napíšeš krátky e-mail k svojej téme: predmet, dve vety a 3 otázky.</li><li>Dostaneš tajnú rolu starostu a prečítaš si ju.</li><li>Ohodnotíš kampane spolužiakov za stolom – len klikaním.</li><li>Najlepšie kampane idú do finále.</li></ol></div></div>`;
+    else if (v.phase === "writing") {
+      const d = this.draft;
+      h = `${this.header("PÍSANIE KAMPANE")}<div class="wrap"><div class="card dark row"><div class="grow">Zostáva</div><div class="timer" id="ptimer">${fmt(v.endsAt - this.now())}</div></div>
+      <div class="card"><p class="muted small">Píšeš e-mail starostovi k svojej téme diplomovky. Ostatní ho budú čítať len chvíľu.</p>
+      <div><label>Predmet e-mailu</label><input id="f-subject" maxlength="${LIM.subject}" value="${esc(d.subject)}" oninput="Player.field('subject',0,this)"><div class="small muted cnt">${d.subject.length} / ${LIM.subject}</div></div>
+      <div><label>Prvé dve vety e-mailu</label><textarea maxlength="${LIM.intro}" rows="4" oninput="Player.field('intro',0,this)">${esc(d.intro)}</textarea><div class="small muted cnt">${d.intro.length} / ${LIM.intro}</div></div>
+      ${[0, 1, 2].map(i => `<div><label>Otázka ${i + 1} z dotazníka</label><textarea maxlength="${LIM.q}" rows="2" oninput="Player.field('q',${i},this)">${esc(d.q[i])}</textarea><div class="small muted cnt">${d.q[i].length} / ${LIM.q}</div></div>`).join("")}
+      <button class="amb" style="width:100%;margin-top:16px" onclick="Player.submitCampaign()">Odoslať kampaň ✓</button><div id="wmeta" style="margin-top:10px"></div></div></div>`;
+      app.innerHTML = h; this.updateWritingMeta(); this.renderStatus(); return;
+    }
+    else if (v.phase === "roles") {
+      const R = ROLES[v.role];
+      h = `${this.header("TVOJA TAJNÁ ROLA")}<div class="wrap" id="rolepage">
+        <div class="row" style="margin:4px 0"><div class="grow bar"><i id="pbar" style="width:100%"></i></div><b id="ptimer">${fmt(v.endsAt - this.now())}</b></div>
+        <div class="rolehero"><div class="ic">${R.i}</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em;margin-top:8px">SI STAROSTA</div><h1>${R.n}</h1><p class="big" style="margin:.3em 0">${esc(R.d)}</p><div class="q">${esc(R.q)}</div></div>
+        <div class="card"><h3>Na čo sa pri hodnotení pozeráš</h3><ul class="look" style="padding-left:20px;margin:0">${R.k.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="card"><h3>Ako budeš hodnotiť</h3><p style="margin:.2em 0">Pri <b>stole ${v.table}</b> dostaneš postupne ${v.rounds} ${v.rounds === 1 ? "kampaň" : v.rounds < 5 ? "kampane" : "kampaní"} spolužiakov. Na každú máš <b>${v.roundLen} sekúnd</b>.</p>
+          <p style="margin:.6em 0 .2em">Za svoju rolu klikneš, či by si e-mail <b>📬 otvoril</b> (+1), <b>📖 dočítal</b> (+1) a <b>✅ vyplnil dotazník</b> (+2).</p><p class="small muted">Hodnoť očami roly, nie podľa seba. Rolu nikomu neukazuj.</p></div>
+        ${v.ready ? `<div class="card center"><div style="font-size:2.4em">👍</div><h3>Si pripravený/á</h3><p class="muted">Hodnotenie začne, keď budú pripravení všetci (<span id="readyN">${v.readyN} / ${v.total}</span>) alebo keď vyprší čas.</p></div>`
+          : `<button class="amb" style="width:100%;font-size:1.1em" onclick="Player.setReady()">Rozumiem, som pripravený/á ▶</button><p class="small muted center">Hodnotenie začne automaticky po skončení času.</p>`}
+      </div>`;
+    }
+    else if (v.phase === "rating") {
+      h = `${this.header("KOLO " + v.round + " / " + v.rounds)}<div class="wrap">${this.roleMini(v.role)}`;
+      if (!v.target) h += `<div class="card center"><h2>V tomto kole si voľný ☕</h2><p class="muted">Pri tvojom stole je menej hráčov. Počkaj na ďalšie kolo.</p></div>`;
+      else if (!v.targetCampaign) h += `<div class="card center"><h2>Táto kampaň nebola odoslaná</h2><p class="muted">Počkaj na ďalšie kolo.</p></div>`;
+      else if (v.done) h += `<div class="card center"><div style="font-size:3em">👍</div><h2>Hodnotenie odoslané</h2><p class="muted">Počkaj na ďalšie kolo.</p></div>`;
+      else h += `<div id="ratebox"><div class="row" style="margin:6px 0 10px"><div class="grow bar"><i id="pbar" style="width:100%"></i></div><b id="ptimer">${fmt(v.endsAt - this.now())}</b></div>${this.mail(v.targetCampaign)}<div id="ratectl">${this.rateControls()}</div></div>`;
+      h += `</div>`;
+    }
+    else if (v.phase === "tableResults") h = `${this.header("VÝSLEDKY STOLA")}<div class="wrap">${v.tableWinner ? `<div class="card dark center"><div style="font-size:3em">🏆</div><h2>Vyhral si stôl ${v.table}!</h2><p>${v.multiTable ? "Postupuješ do finále. Priprav sa prečítať predmet a prvé dve vety nahlas." : "Počkaj na vyhlásenie."}</p></div>` : ""}${this.feedback(v.fb)}<p class="small muted center">Povedz pri stole: ktorá rola ti dala najmenej bodov a prečo?</p></div>`;
+    else if (v.phase === "final") {
+      h = `${this.header("FINÁLE")}<div class="wrap">`;
+      if (v.isFinalist) h += `<div class="card dark center"><div style="font-size:3em">🎤</div><h2>Si vo finále!</h2><p>Prečítaj nahlas predmet a prvé dve vety. Ostatní teraz hlasujú.</p></div>`;
+      else {
+        h += `<div class="card"><h2>Ste zavalený starosta.</h2><p>Ktorý e-mail by ste otvorili?</p></div>` + v.finalists.map(f => `<div class="card"><div class="small muted">${esc(f.name)}</div><h3>${esc(f.c.subject)}</h3><p style="white-space:pre-wrap">${esc(f.c.intro)}</p><button class="${v.myVote === f.pid ? "amb" : "sec"}" style="width:100%" onclick="Player.vote('${f.pid}')">${v.myVote === f.pid ? "✓ Môj hlas" : "Tento by som otvoril"}</button></div>`).join("");
+        if (v.myVote) h += `<p class="small muted center">Hlas môžeš do konca hlasovania zmeniť.</p>`;
+      }
+      h += this.feedback(v.fb) + `</div>`;
+    }
+    else if (v.phase === "done") h = `${this.header("KONIEC HRY")}<div class="wrap"><div class="card dark center"><div style="font-size:3em">${v.iWon ? "🥇" : "🏆"}</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em">${(v.winners || []).length > 1 ? "VÍŤAZI" : "VÍŤAZ"}</div><h1>${esc((v.winners || []).join(" & "))}</h1>${v.iWon ? "<p>Gratulujeme! 🎉</p>" : ""}</div>${this.feedback(v.fb)}<div class="card"><h3>Na doma</h3><p>Uprav svoju kampaň podľa tipov a použi ju ako prvý návrh dotazníka. Kampaň máš uloženú aj v tomto mobile.</p></div></div>`;
+    app.innerHTML = h; this.renderStatus();
+  }
+};
+
+/* ================= Úvodná stránka ================= */
+function landing(){
+  app.innerHTML = `<div class="top"><div><b>DIPLOMOVÝ SEMINÁR</b><div class="t">Starosta má 30 sekúnd</div></div></div><div class="wrap">
+  <div class="card"><h2>Som študent/ka</h2><label for="cd">Kód hry (z projektora)</label><input id="cd" maxlength="4" style="text-transform:uppercase;font-size:1.6em;letter-spacing:.2em;text-align:center" onkeydown="if(event.key==='Enter')go()"><button class="amb" style="width:100%;margin-top:12px" onclick="go()">Pokračovať ▶</button></div>
+  <div class="card"><h2>Som vyučujúca</h2><p class="muted small">Otvorte na počítači pripojenom k projektoru. Táto karta musí zostať otvorená počas celej hry.</p><button class="sec" style="width:100%" onclick="location.href='?host${LOCAL ? "&local" : ""}'">Vytvoriť hru</button></div></div>`;
+  window.go = () => { const c = document.getElementById("cd").value.trim().toUpperCase(); if (c.length === 4) location.href = "?room=" + c + (LOCAL ? "&local" : ""); };
+}
+
+if (params.has("host")) Host.init();
+else if (params.get("room")) Player.init(params.get("room"));
+else landing();
+</script>
+</body>
+</html>
 
