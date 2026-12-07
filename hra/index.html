@@ -1,601 +1,481 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="sk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Starosta má 30 sekúnd</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starostovia z Doliny</title>
 <style>
-:root{--dark:#1E3A2F;--card:#2A4C3E;--moss:#4F7A3A;--sage:#DCE6D2;--cream:#F6F2E8;--amber:#E3A33A;--ink:#23312A;--muted:#5F6B63;--red:#B5651D}
+:root{
+  --bg:#F3F7F4; --surface:#FFFFFF; --surface2:#E6EFE9; --ink:#1C2B25; --muted:#5E6B65; --line:#CFDDD3;
+  --forest:#1F4D3A; --green:#2E7D5B; --wheat:#E0A12B; --brick:#C0533E; --sky:#4F7A94;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Cambria,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Calibri,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101915; --surface:#17231E; --surface2:#21332B; --ink:#E6EEE9; --muted:#9FB1A8; --line:#2F453B;
+    --forest:#A6CDB1; --green:#5DB386; --wheat:#F0B94A; --brick:#E8826D; --sky:#86B1CB; color-scheme:dark}
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--cream);color:var(--ink);font-family:Calibri,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%;font-size:17px;line-height:1.4}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--dark);margin:0 0 .4em;line-height:1.2}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:15px 18px;font-weight:700;background:var(--dark);color:#fff;touch-action:manipulation}
-button.sec{background:#fff;color:var(--dark);border:2px solid var(--dark)}
-button.amb{background:var(--amber);color:var(--dark)}
-button:disabled{opacity:.45;cursor:default}
-input,textarea{font:inherit;width:100%;padding:12px;border:2px solid #cfd6c8;border-radius:10px;background:#fff;color:var(--ink)}
-textarea{resize:vertical;min-height:70px}
-input:focus,textarea:focus{outline:none;border-color:var(--moss)}
-label{display:block;font-weight:700;font-size:.82em;letter-spacing:.06em;color:var(--red);margin:14px 0 6px;text-transform:uppercase}
-.wrap{max-width:600px;margin:0 auto;padding:16px 16px 40px}
-.top{background:var(--dark);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5}
-.top b{color:var(--amber);letter-spacing:.08em;font-size:.78em}
-.top .t{font-family:Georgia,serif;font-size:1.25em;font-weight:700}
-.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin:12px 0}
-.dark{background:var(--dark);color:#fff}
-.dark h1,.dark h2,.dark h3{color:#fff}
-.muted{color:var(--muted)}
-.small{font-size:.85em}
-.center{text-align:center}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.grow{flex:1}
-.pill{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--sage);color:var(--dark);font-weight:700;margin:3px;font-size:.95em}
-.pill.ok{background:var(--moss);color:#fff}
-.pill.bot{background:#ece7da;color:var(--muted)}
-.timer{font-family:Georgia,serif;font-weight:700;font-size:2.2em;color:var(--amber)}
-.bar{height:10px;background:#e6e1d3;border-radius:6px;overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--amber);transition:width .5s linear}
-.mail{border:2px solid var(--sage);border-radius:14px;overflow:hidden;background:#fff}
-.mail .h{background:var(--sage);padding:10px 16px;font-size:.85em;color:var(--muted)}
-.mail .s{font-family:Georgia,serif;font-weight:700;color:var(--dark);font-size:1.35em;line-height:1.25;padding:14px 16px 6px}
-.mail .b{padding:6px 16px 14px;white-space:pre-wrap;font-size:1.15em;line-height:1.45}
-.mail .qh{padding:8px 16px 0;font-size:.85em;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-top:1px solid #eee}
-.mail ol{margin:0;padding:6px 16px 16px 38px;font-size:1.1em}
-.mail li{margin:6px 0}
-.tog{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid #cfd6c8;margin:8px 0;padding:16px;font-size:1.1em}
-.tog .ic{font-size:1.5em}
-.tog .pts{margin-left:auto;color:var(--muted);font-weight:700}
-.tog.on{background:var(--moss);border-color:var(--moss);color:#fff}
-.tog.on .pts{color:var(--sage)}
-.chip{background:#fff;color:var(--ink);border:2px solid #cfd6c8;padding:9px 13px;border-radius:999px;margin:4px;font-weight:600;font-size:.95em}
-.chip.on{background:var(--amber);border-color:var(--amber);color:var(--dark)}
-.role{border-left:6px solid var(--amber)}
-.rolehero{background:var(--dark);color:#fff;border-radius:16px;padding:22px 18px;text-align:center;margin:12px 0}
-.rolehero .ic{font-size:4em;line-height:1}
-.rolehero h1{color:#fff;font-size:2.3em;margin:.2em 0 .1em}
-.rolehero .q{font-family:Georgia,serif;font-style:italic;color:var(--sage);font-size:1.15em;margin-top:10px}
-.look li{margin:8px 0;font-size:1.08em}
-table{width:100%;border-collapse:collapse;font-size:.95em}
-th,td{padding:8px;border-bottom:1px solid #e3e0d5;text-align:left}
-th{color:var(--muted);font-size:.8em;text-transform:uppercase;letter-spacing:.05em}
-.status{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:8px 14px;border-radius:999px;font-size:.85em;z-index:10}
-.big{font-size:1.15em}
-/* projektor */
-.host{font-size:18px}
-.host .wrap{max-width:1200px}
-.host h1{font-size:2.4em}
-.host .timer{font-size:4em}
-.grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.06)}
-.rank .n{width:34px;height:34px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
-.rank.win .n{background:var(--amber);color:var(--dark)}
-.rank .sc{margin-left:auto;font-weight:700;font-size:1.2em}
-.qr{background:#fff;padding:12px;border-radius:12px;display:inline-block}
-.code{font-family:Georgia,serif;font-size:3.2em;font-weight:700;letter-spacing:.15em;color:var(--amber)}
-.hero{font-family:Georgia,serif;font-size:3.4em;font-weight:700;color:var(--amber);margin:.2em 0}
-.votebar{height:26px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden;margin-top:8px}
-.votebar>i{display:block;height:100%;background:var(--amber)}
-.warn{background:#FBEFD6;border-left:5px solid var(--amber);padding:10px 14px;border-radius:8px;margin:10px 0}
-.rolemini{display:flex;gap:10px;align-items:flex-start}
-.rolemini .ic{font-size:1.8em}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+.wide{max-width:1080px}
+h1,h2,h3{font-family:var(--serif);color:var(--forest);line-height:1.15}
+h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 6px}
+h2{font-size:1.6rem;margin:0 0 8px}
+h3{font-size:1.15rem;margin:18px 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 20px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.btn.block{display:block;width:100%;text-align:center}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* start */
+.hero{padding:30px 0 10px}
+.valley{width:100%;height:auto;display:block;margin:8px 0 18px}
+.choice{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:560px){.choice{grid-template-columns:1fr}}
+.choice button{text-align:left;padding:18px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.choice button b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--forest)}
+
+/* roles */
+.roles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.rolebtn{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.rolebtn:hover{border-color:var(--green)}
+.badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:700;font-size:1.2rem}
+
+/* mayor card */
+.mayor{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface);margin-bottom:14px}
+.mayor .top{padding:18px 20px;color:#fff;display:flex;gap:14px;align-items:center}
+.mayor .top .badge{background:rgba(255,255,255,.22);width:56px;height:56px;font-size:1.5rem}
+.mayor .top h2{color:#fff;margin:0;font-size:1.45rem}
+.mayor .top div.o{opacity:.9}
+.mayor .body{padding:16px 20px}
+.mayor ul{margin:4px 0 12px;padding-left:20px}
+.quote{font-family:var(--serif);font-style:italic;font-size:1.1rem;border-left:0;background:var(--surface2);padding:10px 14px;border-radius:10px}
+.secret{margin-top:12px;border:1.5px dashed var(--brick);border-radius:12px;padding:12px 14px}
+.secret b{color:var(--brick)}
+
+/* popularity */
+.pop{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px}
+.popbar{height:16px;border-radius:8px;background:var(--surface2);position:relative;overflow:hidden}
+.popbar .f{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .5s}
+.popbar .half{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.popnum{font-family:var(--serif);font-weight:700;font-size:1.4rem}
+
+/* decision */
+.q{margin:16px 0}
+.q > b{display:block;margin-bottom:8px}
+.seg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.seg button{padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:#fff}
+.hint{background:var(--surface2);border-radius:12px;padding:12px 14px}
+.news{font-family:var(--serif);font-size:1.3rem;font-weight:700;border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:10px 0;margin:12px 0;text-align:center}
+.newslabel{font-size:.75rem;text-align:center;color:var(--muted);letter-spacing:.04em}
+.delta{font-family:var(--serif);font-size:2.6rem;font-weight:700;text-align:center;margin:6px 0}
+.up{color:var(--green)} .down{color:var(--brick)}
+.event{border-radius:12px;padding:12px 14px;border:1.5px solid var(--wheat)}
+.lines{list-style:none;padding:0;margin:8px 0}
+.lines li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+
+/* teacher */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tabs button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--forest);border-color:var(--forest);color:var(--surface)}
+.screen h2{font-size:clamp(1.8rem,4vw,2.8rem)}
+.screen p.lead{font-size:1.25rem;max-width:62ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}
+.fact{background:var(--surface2);border-radius:14px;padding:14px 16px}
+.fact b{display:block;font-family:var(--serif);font-size:1.5rem;color:var(--forest)}
+.timer{font-family:var(--serif);font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--sky)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:6px 0 6px 42px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+#printArea{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  body > .wrap, #app{display:none!important}
+  #printArea{display:block}
+  .pc{page-break-inside:avoid;border:1.5px dashed #888;border-radius:10px;margin:0 0 10mm;padding:0;overflow:hidden}
+  .pc .top{color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:8px 14px}
+  .pc .top h2{color:#fff;margin:0;font-size:15pt}
+  .pc .body{padding:8px 14px}
+  .pc ul{margin:2px 0 6px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="printArea"></div>
+
 <script>
-"use strict";
-/* ================= Roly ================= */
-const ROLES = [
-  {n:"Zavalený", i:"📥", d:"Denne mu príde 80 e-mailov. Otvorí len to, čo je zjavne dôležité.", q:"„Nemám čas. Prečo by som mal otvoriť práve toto?“",
-   k:["Predmet: je hneď jasné, o čo ide a prečo je to dôležité?","Úvod: dozvie sa to podstatné v prvej vete?","Otázky: sú rýchle na odpoveď?"], h:"Je z predmetu hneď jasné, prečo je to dôležité?"},
-  {n:"Skeptik", i:"🤨", d:"Nedôveruje výskumom a bojí sa, že výsledky poukážu na zlé hospodárenie obce.", q:"„Kto to chce vedieť a nepoužije to proti nám?“",
-   k:["Predmet: pôsobí seriózne, nie ako reklama alebo kontrola?","Úvod: je jasné, kto výskum robí (univerzita) a na čo?","Otázky: sú neutrálne, nenavádzajú a neobviňujú?"], h:"Pôsobí kampaň neutrálne a dôveryhodne?"},
-  {n:"Nadšenec", i:"😊", d:"Rád spolupracuje a téma ho baví, ale neznáša dlhé a nudné dotazníky.", q:"„Rád pomôžem, len nech to netrvá večnosť.“",
-   k:["Predmet: zaujme ho téma?","Úvod: je uvedené, koľko minút to potrvá?","Otázky: sú zaujímavé a k veci, nie zbytočné?"], h:"Je zrejmé, že to bude krátke a zaujímavé?"},
-  {n:"Malá obec", i:"🏡", d:"Úrad má len jedného zamestnanca. Na všetko je sám a nemá po ruke žiadne analýzy.", q:"„Toto číslo by som musel pol dňa hľadať.“",
-   k:["Predmet: je zrozumiteľný aj bez odborných pojmov?","Úvod: je písaný jednoducho, bez žargónu?","Otázky: vie na ne odpovedať z hlavy, bez hľadania v dokumentoch?"], h:"Zvládol by to vyplniť bez hľadania údajov?"},
-  {n:"Opatrný", i:"🛡️", d:"Dbá na pravidlá. Chce vedieť, kto zbiera dáta, na aký účel a či budú anonymné.", q:"„Čo sa stane s mojimi odpoveďami?“",
-   k:["Predmet: je jasné, od koho e-mail je?","Úvod: je uvedený účel a anonymita odpovedí?","Otázky: nepýtajú sa na citlivé veci zbytočne?"], h:"Je jasné, kto, prečo a čo sa stane s odpoveďami?"},
-  {n:"Na telefóne", i:"📱", d:"Číta všetko v mobile medzi stretnutiami a v aute. Dlhý text odloží „na neskôr“.", q:"„Ak to nezvládnem na jednej obrazovke, nevrátim sa k tomu.“",
-   k:["Predmet: je krátky, nezrežie sa v mobile?","Úvod: sú to naozaj krátke vety?","Otázky: dajú sa odkliknúť, nie vypisovať?"], h:"Dá sa to prečítať a vyplniť na malej obrazovke?"}
+// ======================= DATA =======================
+const ROLES=[
+ {id:'brehy', obec:'Veľké Brehy', typ:'mesto', pop:6000, meno:'Ing. Marek Veľký', f:false, vek:52, color:'#4F7A94',
+  popis:'Bývalý manažér, primátor mesta Veľké Brehy. Rád hovorí o víziách a o tom, že mesto je „prirodzené centrum doliny“. Mesto má najväčší rozpočet, ale aj najväčšie ego.',
+  sleduje:['Chceš byť lídrom celej doliny.','Chceš, aby spoločné projekty mali sídlo u teba.','O rok kandiduješ do župy a potrebuješ úspechy.'],
+  tajne:'Získaj sídlo aspoň v 2 z 3 spoločných projektov.',
+  hlaska:'Ako najväčšia obec máme prirodzene aj najväčšiu zodpovednosť.',
+  hints:['Máš najviac odpadu a dosť peňazí. Ak bude auto parkovať u teba, budeš pôsobiť ako líder doliny. Malé obce ťa však podozrievajú, že všetko chceš pre seba.',
+         'ČOV pri meste by ti dala prestíž, ale ľudia nechcú zápach. Bez malých obcí nedosiahneš na eurofondy.',
+         'Cyklotrasa so začiatkom pri tvojom námestí by priviedla turistov do mestských kaviarní. Do volieb do župy potrebuješ presne takýto úspech.',
+         'Zlúčenie by z teba urobilo primátora celej doliny. Ak ho však budeš tlačiť príliš, ostatní sa spoja proti tebe.'],
+  fx:[{hj:4,hn:-2,n:-2,pay:[1,0,-1],s:5},{hj:5,hn:-3,n:-3,pay:[1,0,-1],s:2},{hj:4,hn:-4,n:-3,pay:[1,0,-1],s:4}],
+  fin:{yes:10,no:-2,vote:[2,-1]}},
+ {id:'lucky', obec:'Lúčky', typ:'obec', pop:900, meno:'Mgr. Jana Pokojná', f:true, vek:58, color:'#2E7D5B',
+  popis:'Bývalá riaditeľka školy, všetkých obyvateľov pozná od detstva. Je diplomatka, nerada sa háda a vie upokojiť aj tú najhorúcejšiu debatu.',
+  sleduje:['Udržať otvorenú základnú školu (detí ubúda).','Nezadlžiť obec.','Mať dobré vzťahy so všetkými susedmi.'],
+  tajne:'Uzavri počas hry akúkoľvek dohodu s Hrabovom alebo Horným Údolím (napr. že ich deti budú chodiť do tvojej školy).',
+  hlaska:'Deti, teda, kolegovia, poďme sa upokojiť.',
+  hints:['Rozpočet máš napätý a každé euro chceš dať do školy. Spoločné auto by mohlo byť lacnejšie ako súkromná firma.',
+         'ČOV potrebuješ, ale určite nie vedľa školy. Rodičia by ťa zjedli.',
+         'Cyklotrasa by priviedla mladé rodiny. Mladé rodiny znamenajú deti. A deti znamenajú školu.',
+         'Po zlúčení by sa škola mohla zrušiť a deti by dochádzali do Brehov. To je tvoja nočná mora.'],
+  fx:[{hj:3,hn:-2,n:-1,pay:[3,0,-3],s:1},{hj:4,hn:-2,n:-2,pay:[3,0,-3],s:-4},{hj:5,hn:-3,n:-2,pay:[2,0,-2],s:3}],
+  fin:{yes:-8,no:4,vote:[-3,2]}},
+ {id:'hrabovo', obec:'Hrabovo', typ:'obec', pop:350, meno:'Jozef Šetrný', f:false, vek:67, color:'#8A6A2F',
+  popis:'Farmár, starostom je už 24 rokov. Mestu neverí a každé euro otočí trikrát. So starostom Horného Údolia sa nerozpráva od futbalového zápasu v roku 1998.',
+  sleduje:['Neminúť ani euro navyše.','Nenechať si rozkazovať od mesta.','Pokoj a poriadok v obci.'],
+  tajne:'Ani v jednom kole nesmieš platiť viac ako ostatní.',
+  hlaska:'Za mojich čias sme to robili lopatou a bolo dobre.',
+  hints:['Súkromná firma ťa stojí veľa, ale aspoň vieš, za čo platíš. Mestu neveríš. Platiť viac ako ostatní? Nikdy.',
+         'Kanalizáciu máš v pláne už 20 rokov. Ak bude takmer zadarmo, prečo nie. Ale ČOV pri Hrabove? Ani náhodou.',
+         'Bicykle? Tvoji voliči jazdia na traktoroch. Prečo by Hrabovo malo platiť za zábavu mešťanov?',
+         'Hrabovo bolo samostatné aj za Márie Terézie. Po zlúčení by o vás rozhodovali v Brehoch.'],
+  fx:[{hj:2,hn:-1,n:0,pay:[6,-1,-7],s:-2},{hj:3,hn:-1,n:-1,pay:[6,-1,-7],s:-5},{hj:1,hn:2,n:1,pay:[5,-1,-6],s:0}],
+  fin:{yes:-6,no:3,vote:[-4,2]}},
+ {id:'zatoka', obec:'Zátoka', typ:'obec', pop:600, meno:'Ing. Helena Vodná', f:true, vek:45, color:'#2C7FA8',
+  popis:'Obec leží na samom konci doliny pri rieke. Všetka voda z doliny tečie okolo nej a pri povodniach sa vylieva do pivníc. Starostka je priama a nebojí sa konfliktu.',
+  sleduje:['Postaviť čistiareň odpadových vôd a kanalizáciu.','Ochrániť obec pred povodňami.','Prinútiť ostatných, aby niesli zodpovednosť za svoju vodu.'],
+  tajne:'Dosiahni, aby ČOV stála v Zátoke a aby ostatné obce platili aspoň toľko ako ty.',
+  hlaska:'Vaša voda končí v mojej pivnici.',
+  hints:['Odpad nie je tvoj hlavný problém. Ale ak teraz ukážeš dobrú vôľu, ostatní ti možno pomôžu pri ČOV.',
+         'Toto je TVOJ projekt. Všetka špinavá voda z doliny tečie do tvojej rieky. Bez ČOV ťa pri ďalšej povodni voliči vyženú.',
+         'Pekná vec, ale pre teba nie kľúčová. Dá sa vymeniť: podporíš cyklotrasu, ak ostatní podporili ČOV.',
+         'Po zlúčení by sa o povodniach rozhodovalo v meste, ktoré stojí vysoko na kopci.'],
+  fx:[{hj:2,hn:-2,n:-1,pay:[3,0,-3],s:0},{hj:10,hn:-6,n:-8,pay:[2,0,-2],s:4},{hj:3,hn:-2,n:-1,pay:[3,0,-3],s:1}],
+  fin:{yes:-2,no:2,vote:[-1,1]}},
+ {id:'kamenna', obec:'Kamenná', typ:'obec', pop:1500, meno:'Tomáš Rýchly', f:false, vek:29, color:'#7A5C99',
+  popis:'Programátor, ktorého zvolili ako „kandidáta zmeny“. Má plný telefón nápadov a málo trpezlivosti. Starší starostovia ho berú ako chlapca.',
+  sleduje:['Získať čo najviac eurofondov.','Modernizovať obec.','Ukázať, že mladí to vedia.'],
+  tajne:'Presaď, aby vznikla cyklotrasa a aspoň jeden ďalší spoločný projekt.',
+  hlaska:'Na to existuje appka.',
+  hints:['Chceš moderný systém triedenia odpadu s aplikáciou. Spoločné auto je prvý krok.',
+         'Eurofondy sú tvoja špecialita. ČOV z 85 % z peňazí EÚ? To si nemôžeš nechať ujsť.',
+         'Toto je projekt tvojich snov. Bez neho ťa voliči nebudú brať vážne. Lenže potrebuješ takmer všetkých.',
+         'Zlúčenie by bolo efektívne, ale prišiel by si o funkciu. A ty si ambiciózny.'],
+  fx:[{hj:3,hn:-3,n:-3,pay:[1,0,-1],s:2},{hj:5,hn:-4,n:-4,pay:[1,0,-2],s:1},{hj:8,hn:-6,n:-6,pay:[1,0,-1],s:3}],
+  fin:{yes:3,no:2,vote:[1,0]}},
+ {id:'udolie', obec:'Horné Údolie', typ:'obec', pop:200, meno:'Peter Samotár', f:false, vek:61, color:'#B5533C',
+  popis:'Horská obec na konci cesty, viac chalupárov ako stálych obyvateľov. Starosta je hrdý a tvrdohlavý. So starostom Hrabova sa nerozpráva od futbalového zápasu v roku 1998.',
+  sleduje:['Prilákať turistov do doliny.','Zachovať samostatnosť obce.','Nikdy neustúpiť Hrabovu.'],
+  tajne:'Vo finále hlasuj inak ako starosta Hrabova. (Ak Hrabovo nehrá, presvedč aspoň jednu obec, aby hlasovala ako ty.)',
+  hlaska:'My sme tu boli prví.',
+  hints:['Smetiari k vám chodia raz za mesiac, lebo cesta je dlhá. Spoločné auto by chodilo častejšie. Ale sedieť s Hrabovom za jedným stolom?',
+         'Si ďaleko, pripojenie by stálo veľa. Tvoji chalupári majú žumpy a nesťažujú sa.',
+         'Cyklotrasa končiaca v Hornom Údolí by znamenala turistov, penzióny a život. Toto chceš.',
+         'Zlúčenie by bol koniec Horného Údolia. Obec so 700-ročnou históriou by zmizla z mapy.'],
+  fx:[{hj:3,hn:-3,n:-2,pay:[4,0,-4],s:-1},{hj:1,hn:0,n:0,pay:[4,0,-5],s:-3},{hj:7,hn:-5,n:-3,pay:[3,0,-3],s:3}],
+  fin:{yes:-12,no:6,vote:[-4,2]}},
 ];
-const TIPS = ["Krátke","Jasné","Dôveryhodné","Zaujímavé","Príliš dlhé","Nejasné","Žargón","Chýba účel","Chýba anonymita","Navádzajúce otázky","Neviem odpovedať"];
-const TABLE_NAMES = "ABCDEFGH";
-const LIM = {subject:90, intro:350, q:160};
-const PREFIX = "starosta30-v1-";
 
-const params = new URLSearchParams(location.search);
-const LOCAL = params.has("local");
-const app = document.getElementById("app");
-const store = LOCAL ? sessionStorage : localStorage; // v testovacom režime má každá karta vlastného hráča
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const fmt = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-function baseUrl(){ return location.origin + location.pathname; }
-function joinUrl(code){ return baseUrl() + "?room=" + code + (LOCAL ? "&local" : ""); }
+const ROUNDS=[
+ {t:'Smetiarske auto', icon:'🚛',
+  lead:'Súkromná firma zdražuje vývoz odpadu o 40 %. Obce môžu kúpiť spoločné smetiarske auto a zamestnať vlastného vodiča.',
+  facts:[['150 000 €','cena auta'],['30 000 €','vodič a palivo ročne']],
+  rokuj:['Kto sa pridá?','Ako rozdelíte cenu auta a prevádzky?','V ktorej obci bude auto parkovať (a kde bude pracovať vodič)?'],
+  sidlo:'Auto bude parkovať v mojej obci.'},
+ {t:'Spoločná čistiareň', icon:'💧',
+  lead:'Rieka v doline je znečistená a Európska únia hrozí pokutami. Spoločná čistiareň odpadových vôd (ČOV) môže získať eurofondy.',
+  facts:[['3 mil. €','cena ČOV'],['85 %','zaplatia eurofondy']],
+  rokuj:['Kto sa pripojí?','Ako rozdelíte zvyšných 450 000 €?','Kde bude ČOV stáť? (Nikto ju nechce pod oknami.)'],
+  sidlo:'ČOV bude stáť v mojej obci.'},
+ {t:'Cyklotrasa doliny', icon:'🚲',
+  lead:'Kraj ponúka eurofondy na 30 km cyklotrasu cez celú dolinu. Trasa však musí byť súvislá.',
+  facts:[['2 mil. €','cena trasy'],['90 %','zaplatia eurofondy']],
+  rokuj:['Pridajú sa takmer všetci?','Ako rozdelíte zvyšných 200 000 €?','Kde bude informačné centrum s požičovňou bicyklov?'],
+  sidlo:'Informačné centrum bude v mojej obci.'},
+];
+const FINALE={t:'Veľké finále: zlúčenie?', icon:'🏛️',
+  lead:'Ministerstvo navrhuje zlúčiť všetky obce Doliny do jednej obce so sídlom vo Veľkých Brehoch. Tvrdí, že to bude lacnejšie a efektívnejšie.',
+  facts:[['menej ako 2 projekty','ministerstvo zlúči obce bez hlasovania'],['2 a viac projektov','starostovia hlasujú'],['väčšina za','zlúčenie prejde']],
+  rokuj:['Je zlúčenie dobrý nápad? Pre koho?','Dokázala Dolina, že vie spolupracovať aj bez zlúčenia?','Ako budete hlasovať?']};
 
-/* ================= Spojenie (PeerJS; ?local = BroadcastChannel na test) ================= */
-function hostTransport(code, onMsg, onReady, onErr){
-  if (LOCAL) {
-    const bc = new BroadcastChannel(PREFIX + code);
-    bc.onmessage = e => { if (e.data && e.data.to === "host") onMsg(e.data.from, e.data.msg); };
-    setTimeout(onReady, 0);
-    return { send: (pid, msg) => bc.postMessage({to: pid, msg}) };
+const EVENTS=[
+ ['Miestny spravodajca ťa odfotil, ako na rokovaní zaspávaš. Fotka koluje po dedine.',-3],
+ ['Na hodoch si zaspieval/a s folklórnym súborom. Ľudia sú nadšení.',3],
+ ['Diviaky rozryli obecné ihrisko. Mamičky sú nahnevané.',-2],
+ ['Tvoja obec vyhrala súťaž o najkrajšiu obec v okrese.',4],
+ ['Na Facebooku sa šíri hoax, že predávaš obecný les.',-4],
+ ['Zabudol/a si zablahoželať najstaršej obyvateľke k 100. narodeninám.',-3],
+ ['Dobrovoľní hasiči vyhrali okresnú súťaž a pripisujú to tvojej podpore.',2],
+ ['Kontrola z NKÚ prišla a nič nenašla. Uff.',1],
+ ['Pokazil sa obecný rozhlas a nikto nevie, kedy sa vyváža odpad.',-2],
+ ['Televízia natočila reportáž o tvojej obci. Vyzeráš v nej skvele.',3],
+ ['Pri kosení si omylom pokosil/a kvetinový záhon pred kostolom.',-2],
+ ['Opravil/a si výtlk, na ktorý sa obyvatelia sťažovali 10 rokov.',3],
+ ['Tvoj pes pohrýzol poštára. Pošta teraz chodí len dvakrát týždenne.',-3],
+ ['Na obecnom plese si vyhral/a hlavnú cenu v tombole: prasiatko. Daroval/a si ho škôlke.',2],
+ ['Sused z vedľajšej obce ťa pochválil v regionálnych novinách.',2],
+ ['Video, ako tancuješ na svadbe, má 50 000 zhliadnutí.',1],
+];
+const NEWS_GOOD=['{m} opäť zabodoval/a! Voliči tlieskajú.','{O} oslavuje. {m} je hviezdou týždňa.','„Konečne niekto, kto vie vyjednávať,“ chvália voliči. {m} sa usmieva.'];
+const NEWS_BAD=['{O} vrie. {m} čelí kritike na krčme.','„Toto sme si nevolili,“ odkazujú voliči. {m} má problém.','Petícia {k}: {m} pod paľbou kritiky.'];
+const NEWS_MID=['{K} sa nič zásadné nezmenilo. Ľudia riešia hlavne počasie.','{m} drží kurz. {K} je pokoj.'];
+
+// ======================= STATE =======================
+const S={view:'start',n:null,total:6,role:null,pop:50,round:0,log:[],usedEv:[],form:{},last:null,showSecret:false,tTab:'uvod'};
+const app=document.getElementById('app');
+// ktoré obce hrajú pri danom počte hráčov v doline
+const ORDER=['brehy','hrabovo','zatoka','lucky','kamenna','udolie'];
+const rolesFor=n=>ORDER.slice(0,n).map(id=>ROLES.find(r=>r.id===id));
+const need=(k,n)=>k===2?n-1:Math.floor(n/2)+1;
+const obceW=x=>x>=5?'obcí':x===1?'obec':'obce';
+const condText=(k,n)=>`Projekt vznikne, ak sa pridajú aspoň ${need(k,n)} ${obceW(need(k,n))} z ${n}`+(k===2?' (všetky okrem najviac jednej).':'.');
+const split=t=>t<=6?[t]:[Math.ceil(t/2),Math.floor(t/2)];
+const NAMES=['Dolina Sever','Dolina Juh'];
+const g=(r,a,b)=>r.f?b:a; // gender helper
+const sfx=t=>t.replace(/\/a/g,S.role&&S.role.f?'a':'');
+const kde=r=>(r.typ==='mesto'?'v meste ':'v obci ')+r.obec;
+const nom=r=>(r.typ==='mesto'?'Mesto ':'Obec ')+r.obec;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){({start,pick,card:cardView,round:roundView,result:resultView,end:endView,teacher}[S.view])();window.scrollTo(0,0)}
+
+// ======================= START =======================
+function valleySVG(){return `<svg class="valley" viewBox="0 0 700 170" aria-hidden="true">
+  <path d="M0 120 Q120 40 230 95 T470 80 T700 60 V170 H0Z" fill="var(--surface2)"/>
+  <path d="M0 150 Q160 110 330 140 T700 120 V170 H0Z" fill="var(--line)"/>
+  <path d="M40 165 C200 130 360 160 520 140 S660 150 700 140" stroke="var(--sky)" stroke-width="6" fill="none" stroke-linecap="round"/>
+  ${ROLES.map((r,i)=>{const x=70+i*110,y=[92,105,82,128,96,70][i];return `<g transform="translate(${x},${y})"><polygon points="0,-22 20,-4 -20,-4" fill="${r.color}"/><rect x="-15" y="-4" width="30" height="22" fill="${r.color}" opacity=".85"/><rect x="-4" y="6" width="8" height="12" fill="var(--surface)"/></g>`}).join('')}
+</svg>`}
+function start(){
+  app.innerHTML=`<div class="wrap hero">
+   <h1>Starostovia z Doliny</h1>
+   <p class="muted" style="font-size:1.1rem">Tri až šesť obcí, jedna dolina, tri spoločné projekty a voľby na konci. Dohodnete sa, alebo každý pôjde sám?</p>
+   ${valleySVG()}
+   <div class="choice">
+     <button id="bMayor"><b>Som starosta</b><span class="muted">Vyber si obec a hraj na mobile.</span></button>
+     <button id="bTeacher"><b>Som vyučujúci</b><span class="muted">Obrazovka na projektor, časovač a karty na tlač.</span></button>
+   </div></div>`;
+  document.getElementById('bMayor').onclick=()=>{S.view='pick';render()};
+  document.getElementById('bTeacher').onclick=()=>{S.view='teacher';render()};
+}
+function pick(){
+  if(!S.n){
+    app.innerHTML=`<div class="wrap">
+     <h2>Koľko starostov je vo vašej doline?</h2>
+     <p class="muted">Spočítajte sa v skupine, s ktorou budete rokovať (vrátane seba).</p>
+     <div class="seg" style="grid-template-columns:repeat(4,1fr)">${[3,4,5,6].map(n=>`<button data-n="${n}" style="font-size:1.4rem">${n}</button>`).join('')}</div>
+     <p style="margin-top:16px"><button class="btn ghost" id="back">Späť</button></p></div>`;
+    document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.n=+b.dataset.n;pick()});
+    document.getElementById('back').onclick=()=>{S.view='start';render()};
+    return;
   }
-  if (typeof Peer === "undefined") { setTimeout(() => onErr("Nepodarilo sa načítať knižnicu PeerJS (skontrolujte internet)."), 0); return { send(){} }; }
-  const conns = {};
-  let peer;
-  function start(){
-    peer = new Peer(PREFIX + code);
-    peer.on("open", onReady);
-    peer.on("connection", c => { c.on("data", d => { if (d && d.pid) { conns[d.pid] = c; onMsg(d.pid, d.msg); } }); });
-    peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
-    peer.on("error", e => {
-      if (e.type === "unavailable-id") { onErr("Kód hry sa ešte uvoľňuje, skúšam znova…"); setTimeout(() => { peer.destroy(); start(); }, 4000); }
-      else if (e.type !== "peer-unavailable") onErr("Chyba spojenia: " + e.type);
-    });
+  const list=rolesFor(S.n);
+  app.innerHTML=`<div class="wrap">
+   <h2>Ktorú obec vedieš?</h2>
+   <p class="muted">Vo vašej doline hrajú tieto obce. Každú obec vedie len jeden z vás, dohodnite sa, kto bude kto.</p>
+   <div class="roles">${list.map(r=>`<button class="rolebtn" data-id="${r.id}"><span class="badge" style="background:${r.color}">${r.obec[0]}</span><span><b>${r.obec}</b><br><span class="small muted">${r.typ}, ${r.pop.toLocaleString('sk-SK')} obyv.</span></span></button>`).join('')}</div>
+   <p style="margin-top:16px"><button class="btn ghost" id="back">Zmeniť počet starostov</button></p></div>`;
+  document.querySelectorAll('.rolebtn').forEach(b=>b.onclick=()=>{S.role=ROLES.find(r=>r.id===b.dataset.id);S.view='card';render()});
+  document.getElementById('back').onclick=()=>{S.n=null;pick()};
+}
+
+// ======================= MAYOR CARD =======================
+function mayorCard(r,showSecret,forPrint){
+  return `<div class="${forPrint?'pc':'mayor'}">
+   <div class="top" style="background:${r.color}"><span class="badge">${r.obec[0]}</span><div><h2>${r.meno}, ${r.vek} r.</h2><div class="o">${g(r,'starosta','starostka')}${r.typ==='mesto'?' (primátor)':''} · ${r.obec}, ${r.pop.toLocaleString('sk-SK')} obyvateľov</div></div></div>
+   <div class="body">
+     <p>${r.popis}</p>
+     <b>Čo sleduješ</b>
+     <ul>${r.sleduje.map(x=>`<li>${x}</li>`).join('')}</ul>
+     <div class="quote">„${r.hlaska}“ <span class="small muted" style="font-style:normal">— tvoja obľúbená veta, použi ju aspoň raz</span></div>
+     ${showSecret?`<div class="secret"><b>Tajná úloha:</b> ${r.tajne} <span class="small muted">Nikomu ju neprezrádzaj. Ak ju splníš, získaš na konci +8 %.</span></div>`:
+       `<button class="btn ghost block" id="secretBtn" style="margin-top:12px">Ukázať tajnú úlohu</button>`}
+   </div></div>`;
+}
+function popHeader(){
+  const c=S.pop>=50?'var(--green)':'var(--brick)';
+  return `<div class="pop"><div class="row" style="justify-content:space-between"><span class="small"><b>${S.role.obec}</b> · popularita u voličov</span><span class="popnum" style="color:${c}">${S.pop} %</span></div>
+   <div class="popbar"><div class="f" style="width:${Math.max(0,Math.min(100,S.pop))}%;background:${c}"></div><div class="half"></div></div>
+   <div class="small muted">Na konci sú voľby. Na znovuzvolenie potrebuješ aspoň 50 %.</div></div>`;
+}
+function cardView(){
+  const r=S.role;
+  app.innerHTML=`<div class="wrap">${popHeader()}${mayorCard(r,S.showSecret)}
+   <div class="card"><h3 style="margin-top:0">Ako sa hrá</h3>
+   <ol class="steps"><li>Vyučujúci premietne výzvu. Na mobile si prečítaš, čo znamená pre tvoju obec.</li>
+   <li>Starostovia v doline spolu rokujú. Hraj svoju postavu!</li>
+   <li>Zadáš do mobilu, ako sa to skončilo, a uvidíš, čo na to tvoji voliči.</li></ol>
+   <button class="btn block" id="go">Začať 1. výzvu</button>
+   <p class="small muted" style="margin-top:8px">Stránku počas hry neobnovuj, inak sa body stratia.</p></div></div>`;
+  const sb=document.getElementById('secretBtn'); if(sb)sb.onclick=()=>{S.showSecret=true;cardView()};
+  document.getElementById('go').onclick=()=>{S.view='round';S.form={};render()};
+}
+
+// ======================= ROUND =======================
+function seg(key,opts){return `<div class="seg" data-k="${key}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S.form[key]===v}">${l}</button>`).join('')}</div>`}
+function roundView(){
+  const r=S.role, k=S.round, fin=k===3, R=fin?FINALE:ROUNDS[k], f=S.form;
+  let qs='';
+  if(!fin){
+    qs+=`<div class="q"><b>Vznikol spoločný projekt?</b>${seg('h',[['y','Áno, vznikol'],['n','Nie, nevznikol']])}</div>`;
+    if(f.h==='y') qs+=`<div class="q"><b>Pridal${g(r,'','a')} si sa?</b>${seg('j',[['y','Áno'],['n','Nie, ostal'+g(r,'','a')+' som bokom']])}</div>`;
+    if(f.h==='y'&&f.j==='y') qs+=`<div class="q"><b>Ako ste sa dohodli na platbe? Moja obec platí:</b>${seg('p',[['0','menej ako ostatní'],['1','približne rovnako'],['2','viac ako ostatní']])}</div>
+      <div class="q"><b>${R.sidlo}</b>${seg('s',[['y','Áno'],['n','Nie']])}</div>`;
+  } else {
+    qs+=`<div class="q"><b>Ako si hlasoval${g(r,'','a')}?</b>${seg('v',[['0','Za zlúčenie'],['1','Proti zlúčeniu']])}</div>
+         <div class="q"><b>Ako to dopadlo? Obce Doliny sa:</b>${seg('m',[['y','zlúčili'],['n','nezlúčili']])}</div>
+         <div class="q"><b>Splnil${g(r,'','a')} si svoju tajnú úlohu?</b><div class="small muted" style="margin-bottom:6px">${r.tajne}</div>${seg('t',[['y','Áno'],['n','Nie']])}</div>`;
   }
-  start();
-  return { send: (pid, msg) => { const c = conns[pid]; if (c && c.open) { try { c.send(msg); } catch(e){} } } };
+  const ready=fin?(f.v&&f.m&&f.t):(f.h==='n'||(f.h==='y'&&f.j==='n')||(f.h==='y'&&f.j==='y'&&f.p&&f.s));
+  app.innerHTML=`<div class="wrap">${popHeader()}
+   <div class="card">
+     <div class="small muted">${fin?'Finále':'Výzva '+(k+1)+' z 3'}</div>
+     <h2>${R.icon} ${R.t}</h2>
+     <p>${R.lead}</p>
+     <div class="hint"><b>Čo to znamená pre tvoju obec:</b> ${r.hints[k]}</div>
+     <h3>O čom rokujete</h3>
+     <ul>${R.rokuj.map(x=>`<li>${x}</li>`).join('')}</ul>
+     ${fin?'':`<p class="small muted"><b>Podmienka:</b> ${condText(k,S.n)}</p>`}
+     <details><summary class="small" style="cursor:pointer">Pripomeň mi moju kartu</summary><div style="margin-top:10px">${mayorCard(r,true)}</div></details>
+   </div>
+   <div class="card"><h3 style="margin-top:0">Po rokovaní: ako to dopadlo?</h3>${qs}
+     <button class="btn block" id="confirm" ${ready?'':'disabled'}>Ukázať reakciu voličov</button></div></div>`;
+  document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    S.form[sg.dataset.k]=b.dataset.v;
+    if(sg.dataset.k==='h'){delete S.form.j;delete S.form.p;delete S.form.s}
+    if(sg.dataset.k==='j'){delete S.form.p;delete S.form.s}
+    const y=window.scrollY;roundView();window.scrollTo(0,y)}));
+  document.getElementById('confirm').onclick=evaluate;
 }
-
-function playerTransport(code, pid, onMsg, onStatus){
-  if (LOCAL) {
-    const bc = new BroadcastChannel(PREFIX + code);
-    bc.onmessage = e => { if (e.data && e.data.to === pid) onMsg(e.data.msg); };
-    setTimeout(() => onStatus(true), 0);
-    return { send: msg => bc.postMessage({to: "host", from: pid, msg}) };
+function evaluate(){
+  const r=S.role,k=S.round,f=S.form,lines=[];let d=0;
+  if(k<3){
+    const fx=r.fx[k];
+    if(f.h==='n'){d+=fx.n;lines.push(['Projekt nevznikol',fx.n])}
+    else if(f.j==='n'){d+=fx.hn;lines.push(['Projekt vznikol bez teba',fx.hn])}
+    else{d+=fx.hj;lines.push(['Projekt vznikol a si v ňom',fx.hj]);
+      const pv=fx.pay[+f.p];if(pv)lines.push([['Dohodol/a si nižšiu platbu','Platíš rovnako ako ostatní','Platíš viac ako ostatní'][+f.p],pv]);d+=pv;
+      if(f.s==='y'){d+=fx.s;lines.push(['Sídlo projektu je u teba',fx.s])}}
+    // event
+    let ei;do{ei=Math.floor(Math.random()*EVENTS.length)}while(S.usedEv.includes(ei));S.usedEv.push(ei);
+    S.last={lines,ev:EVENTS[ei],d:d+EVENTS[ei][1]};
+    S.log.push({k,h:f.h,j:f.j});
+  } else {
+    const F=r.fin, mv=f.m==='y'?F.yes:F.no, vv=F.vote[+f.v];
+    lines.push([f.m==='y'?'Obce sa zlúčili':'Obce ostali samostatné',mv]);
+    lines.push([f.v==='0'?'Hlasoval/a si za zlúčenie':'Hlasoval/a si proti zlúčeniu',vv]);
+    d=mv+vv; if(f.t==='y'){d+=8;lines.push(['Splnená tajná úloha',8])}
+    S.last={lines,ev:null,d};
   }
-  if (typeof Peer === "undefined") { setTimeout(() => onStatus(false, "Nepodarilo sa načítať knižnicu PeerJS."), 0); return { send(){} }; }
-  let peer = new Peer(), conn = null, timer = null;
-  function connect(){
-    clearTimeout(timer);
-    if (peer.destroyed) { peer = new Peer(); peer.on("open", connect); bind(); return; }
-    if (peer.disconnected) { try { peer.reconnect(); } catch(e){} }
-    conn = peer.connect(PREFIX + code, {reliable: true});
-    conn.on("open", () => { onStatus(true); api.onOpen && api.onOpen(); });
-    conn.on("data", onMsg);
-    conn.on("close", () => { onStatus(false); timer = setTimeout(connect, 2000); });
-    conn.on("error", () => { onStatus(false); timer = setTimeout(connect, 3000); });
-  }
-  function bind(){ peer.on("error", e => { onStatus(false, e.type === "peer-unavailable" ? "Hra s týmto kódom sa nenašla. Skúšam znova…" : null); timer = setTimeout(connect, 3000); }); }
-  peer.on("open", connect); bind();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && (!conn || !conn.open)) connect(); });
-  const api = { send: msg => { if (conn && conn.open) { try { conn.send({pid, msg}); return true; } catch(e){} } return false; } };
-  return api;
+  S.pop=Math.max(0,Math.min(100,S.pop+S.last.d));
+  S.view='result';render();
+}
+function sign(n){return (n>0?'+':n<0?'−':'±')+Math.abs(n)}
+function headline(d){
+  const pool=d>=4?NEWS_GOOD:d<=-3?NEWS_BAD:NEWS_MID, t=pool[Math.floor(Math.random()*pool.length)];
+  const r=S.role, k=kde(r);
+  return sfx(t.replace(/\{m\}/g,r.meno.replace(/^(Ing\.|Mgr\.) /,'')).replace(/\{O\}/g,nom(r)).replace(/\{k\}/g,k).replace(/\{K\}/g,k[0].toUpperCase()+k.slice(1)));
+}
+function resultView(){
+  const L=S.last, fin=S.round===3;
+  app.innerHTML=`<div class="wrap">${popHeader()}
+   <div class="card">
+     <div class="newslabel">DOLINSKÝ SPRAVODAJ</div>
+     <div class="news">${headline(L.d)}</div>
+     <div class="delta ${L.d>=0?'up':'down'}">${sign(L.d)} %</div>
+     <ul class="lines">${L.lines.map(([t,v])=>`<li><span>${sfx(t)}</span><b class="${v>=0?'up':'down'}">${sign(v)}</b></li>`).join('')}
+       ${L.ev?`<li><span>Udalosť v obci</span><b class="${L.ev[1]>=0?'up':'down'}">${sign(L.ev[1])}</b></li>`:''}</ul>
+     ${L.ev?`<div class="event"><b>Medzitým ${kde(S.role)}:</b> ${sfx(L.ev[0])}</div>`:''}
+     <p style="margin-top:16px"><button class="btn block" id="next">${fin?'Výsledky volieb':S.round<2?'Ďalšia výzva':'Veľké finále'}</button></p>
+   </div></div>`;
+  document.getElementById('next').onclick=()=>{if(fin){S.view='end'}else{S.round++;S.form={};S.view='round'}render()};
+}
+function endView(){
+  const r=S.role, won=S.pop>=50;
+  const made=S.log.filter(x=>x.h==='y').length, joined=S.log.filter(x=>x.h==='y'&&x.j==='y').length;
+  app.innerHTML=`<div class="wrap">
+   <div class="card" style="text-align:center">
+     <div class="newslabel">DOLINSKÝ SPRAVODAJ · MIMORIADNE VYDANIE</div>
+     <div class="news">${won?`${r.meno.replace(/^(Ing\.|Mgr\.) /,'')} ${g(r,'obhájil','obhájila')} post! ${nom(r)} oslavuje.`:`Koniec éry: ${r.meno.replace(/^(Ing\.|Mgr\.) /,'')} ${g(r,'prehral','prehrala')} voľby ${kde(r)}.`}</div>
+     <div class="delta ${won?'up':'down'}">${S.pop} %</div>
+     <p style="font-size:1.15rem">${won?g(r,'Si znovuzvolený.','Si znovuzvolená.')+' Voliči ti dali dôveru na ďalšie štyri roky.':'Novým starostom bude tvoj sused z ulice. Aspoň budeš mať viac času na záhradu.'}</p>
+     <p class="muted">V doline podľa teba vzniklo ${made} z 3 projektov, ty si bol${g(r,'','a')} v ${joined} z nich.</p>
+   </div>
+   <div class="card"><h3 style="margin-top:0">Na zamyslenie</h3>
+     <ul><li>Kedy si sa rozhodoval${g(r,'','a')} podľa toho, čo je dobré pre tvoju obec, a kedy podľa toho, čo je dobré pre celú dolinu?</li>
+     <li>Bol niekto v doline čiernym pasažierom? Oplatilo sa mu to?</li>
+     <li>Čo by ti pomohlo dohodnúť sa rýchlejšie?</li></ul>
+     <button class="btn ghost block" id="again">Hrať znova</button></div></div>`;
+  document.getElementById('again').onclick=()=>{Object.assign(S,{view:'pick',n:null,role:null,pop:50,round:0,log:[],usedEv:[],form:{},last:null,showSecret:false});render()};
 }
 
-/* ================= Herná logika ================= */
-function splitTables(ids){
-  const n = ids.length, k = n <= 7 ? 1 : Math.ceil(n / 6);
-  const sh = shuffle(ids), tables = Array.from({length: k}, () => []);
-  sh.forEach((id, i) => tables[i % k].push(id));
-  return tables;
+// ======================= TEACHER =======================
+let tLeft=300,tInt=null,tStart=300;
+function teacher(){
+  const tabs=[['uvod','Úvod'],['r0','Výzva 1'],['r1','Výzva 2'],['r2','Výzva 3'],['fin','Finále'],['deb','Rozbor'],['print','Karty na tlač']];
+  let body='';
+  if(S.tTab==='uvod'){const sp=split(S.total);
+    body=`<h2>Starostovia z Doliny</h2>
+    <p class="lead">Každý z vás je starostom jednej obce v Doline. Máte svoju povahu, svoje ciele a jednu tajnú úlohu. Na konci sú voľby.</p>
+    <div class="card" style="background:var(--surface2);border:0">
+      <div class="row" style="justify-content:space-between"><b style="font-size:1.15rem">Koľko je dnes študentov?</b>
+        <div class="row"><button class="btn ghost" id="tMinus" aria-label="Menej">−</button><span class="timer" style="font-size:2.4rem;min-width:60px;text-align:center">${S.total}</span><button class="btn ghost" id="tPlus" aria-label="Viac">+</button></div></div>
+      <div class="facts" style="margin-bottom:0">${sp.map((n,i)=>`<div class="fact" style="background:var(--surface)"><b>${sp.length>1?NAMES[i]+': ':''}${n} ${n>=5?'starostov':'starostovia'}</b>${rolesFor(n).map(r=>r.obec).join(', ')}</div>`).join('')}</div>
+      ${sp.length>1?'<p class="small muted" style="margin:10px 0 0">Pri viac ako 6 študentoch hrajú dve doliny vedľa seba. Na konci porovnáte, ktorá spolupracovala lepšie.</p>':''}
+    </div>
+    <h3>Ako hrať</h3>
+    <ol class="steps"><li>${sp.length>1?'Rozdeľte sa na dve doliny podľa tabuľky vyššie. ':''}Každý si na mobile otvorí túto stránku, klikne na „Som starosta“, zadá počet starostov vo svojej doline a vyberie si obec.</li>
+    <li>Prečítajte si svoju kartu. Hrajte svoju postavu, nie seba.</li>
+    <li>Pri každej výzve máte 5 minút na rokovanie s ostatnými starostami v doline.</li>
+    <li>Po rokovaní každý zadá do mobilu, ako to dopadlo, a uvidí reakciu svojich voličov.</li></ol>
+    <p class="small muted">Tip: ak niekto nemá mobil, vytlačte karty v poslednej záložke. Môže hrať v dvojici so spolužiakom, ktorý mobil má, ale každý potom vedie inú obec.</p>`;}
+  else if(S.tTab.startsWith('r')||S.tTab==='fin'){const R=S.tTab==='fin'?FINALE:ROUNDS[+S.tTab[1]];
+    body=`<div class="small muted">${S.tTab==='fin'?'Finále':'Výzva '+(+S.tTab[1]+1)}</div><h2>${R.icon} ${R.t}</h2><p class="lead">${R.lead}</p>
+    <div class="facts">${R.facts.map(([a,b])=>`<div class="fact"><b>${a}</b>${b}</div>`).join('')}${S.tTab==='fin'?'':split(S.total).map((n,i,arr)=>{const x=need(+S.tTab[1],n);return `<div class="fact"><b>aspoň ${x} ${obceW(x)} z ${n}</b>${arr.length>1?NAMES[i]+': ':''}podmienka vzniku projektu</div>`}).join('')}</div>
+    <h3>O čom rokujete</h3><ul style="font-size:1.15rem">${R.rokuj.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${timerHTML()}`;}
+  else if(S.tTab==='deb') body=`<h2>Rozbor hry</h2>
+    <ul style="font-size:1.15rem">
+    <li>Kto bol vo voľbách úspešný a prečo? Pomohla mu spolupráca, alebo tvrdé presadzovanie vlastných záujmov?</li>
+    <li>Bol niekto čiernym pasažierom? Napríklad pri cyklotrase, ktorá pomáha celej doline.</li>
+    <li>Ako sa v hre prejavila externalita? Zátoka dostáva špinavú vodu od všetkých ostatných.</li>
+    <li>Kto mal najsilnejšiu vyjednávaciu pozíciu? Prečo mesto nemohlo všetko rozhodnúť samo?</li>
+    <li>Čo bolo najťažšie: dohodnúť sa, či vôbec spolupracovať, ako deliť náklady, alebo kde bude sídlo?</li>
+    <li>Bolo by lepšie, keby štát spoluprácu nariadil alebo obce zlúčil?</li>${split(S.total).length>1?'<li>Ktorá dolina spolupracovala lepšie a koľko jej starostov bolo znovuzvolených? Čím sa líšili?</li>':''}</ul>
+    <p class="small muted">Pojmy na prepojenie: verejný statok a čierny pasažier, externality, úspory z rozsahu, transakčné náklady, vyjednávacia sila, zlučovanie vs. spolupráca.</p>`;
+  else if(S.tTab==='print') body=`<h2>Karty starostov na tlač</h2><p>Šesť kariet vrátane tajných úloh. Každú kartu rozstrihnite a dajte len jej hráčovi.</p>
+    <button class="btn" id="printBtn">Vytlačiť karty</button><div style="margin-top:16px">${ROLES.map(r=>mayorCard(r,true)).join('')}</div>`;
+  app.innerHTML=`<div class="wrap wide screen"><div class="row" style="justify-content:space-between"><span class="small muted">Obrazovka vyučujúceho</span><button class="btn ghost" id="home">Späť na začiatok</button></div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="${S.tTab===k}">${l}</button>`).join('')}</div>
+    <div class="card">${body}</div></div>`;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tTab=b.dataset.t;stopT();tLeft=tStart=300;teacher()});
+  document.getElementById('home').onclick=()=>{stopT();S.view='start';render()};
+  const pb=document.getElementById('printBtn');if(pb)pb.onclick=()=>{document.getElementById('printArea').innerHTML=ROLES.map(r=>mayorCard(r,true,true)).join('');window.print()};
+  const tm=document.getElementById('tMinus'),tp=document.getElementById('tPlus');
+  if(tm){tm.onclick=()=>{S.total=Math.max(3,S.total-1);teacher()};tp.onclick=()=>{S.total=Math.min(10,S.total+1);teacher()}}
+  bindTimer();
 }
-function targetOf(S, pid, round){
-  const t = S.tables.find(t => t.includes(pid)); if (!t) return null;
-  const n = t.length; if (round < 1 || round > n - 1) return null;
-  return t[(t.indexOf(pid) + round) % n];
+function timerHTML(){return `<div class="card" style="background:var(--surface2);border:0;margin-top:18px"><div class="row" style="justify-content:space-between">
+  <div><b>Čas na rokovanie</b><div class="timer" id="timer">${fmtT(tLeft)}</div></div>
+  <div class="row"><button class="btn" id="tGo">${tInt?'Pozastaviť':'Spustiť'}</button><button class="btn ghost" data-m="300">5 min</button><button class="btn ghost" data-m="180">3 min</button><button class="btn ghost" data-m="60">1 min</button></div></div></div>`}
+function fmtT(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function stopT(){clearInterval(tInt);tInt=null}
+function bindTimer(){
+  const go=document.getElementById('tGo');if(!go)return;const el=document.getElementById('timer');
+  go.onclick=()=>{if(tInt){stopT();go.textContent='Spustiť';return}
+    if(tLeft===0)tLeft=tStart;go.textContent='Pozastaviť';
+    tInt=setInterval(()=>{tLeft=Math.max(0,tLeft-1);el.textContent=fmtT(tLeft);if(!tLeft){stopT();go.textContent='Znova';el.style.color='var(--brick)';el.textContent='Koniec!'}},1000)};
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stopT();tLeft=tStart=+b.dataset.m;el.style.color='';el.textContent=fmtT(tLeft);go.textContent='Spustiť'});
 }
-function maxRounds(S){ return Math.max(0, ...S.tables.map(t => t.length - 1)); }
-function scoreOf(S, pid){
-  const r = S.ratings[pid] || {}; let sc = 0, v = 0, d = 0, o = 0;
-  Object.values(r).forEach(x => { sc += (x.o ? 1 : 0) + (x.d ? 1 : 0) + (x.v ? 2 : 0); v += x.v ? 1 : 0; d += x.d ? 1 : 0; o += x.o ? 1 : 0; });
-  return {sc, v, d, o, raters: Object.keys(r).length};
-}
-function hasCampaign(p){ const c = p && p.campaign; return !!(c && (c.subject || "").trim()); }
-function tableRanking(S, t){
-  return t.map(pid => ({pid, name: S.players[pid].name, ...scoreOf(S, pid), max: (t.length - 1) * 4, hasCampaign: hasCampaign(S.players[pid])}))
-    .sort((a, b) => b.sc - a.sc || b.v - a.v || b.d - a.d);
-}
-function tableWinners(S, t){
-  const r = tableRanking(S, t).filter(x => x.hasCampaign); if (!r.length) return [];
-  const top = r[0]; return r.filter(x => x.sc === top.sc && x.v === top.v && x.d === top.d).map(x => x.pid);
-}
-
-const HKEY = "starosta-host" + (LOCAL ? "-local" : "");
-const Host = {
-  S: null, tx: null, err: "", ready: false,
-  init(){
-    const saved = localStorage.getItem(HKEY);
-    this.S = saved ? JSON.parse(saved) : this.fresh();
-    this.S.settings = Object.assign({write: 10, role: 90, round: 90}, this.S.settings || {});
-    this.S.ready = this.S.ready || {};
-    this.connect();
-    setInterval(() => this.tick(), 500);
-    document.body.classList.add("host");
-    this.render();
-  },
-  fresh(){ return {code: rid(4), phase: "lobby", players: {}, order: [], tables: [], roles: {}, ready: {}, round: 0, endsAt: 0, ratings: {}, votes: {}, finalists: [], settings: {write: 10, role: 90, round: 90}, winners: []}; },
-  connect(){
-    this.ready = false;
-    this.tx = hostTransport(this.S.code, (pid, m) => this.onMsg(pid, m), () => { this.ready = true; this.err = ""; this.render(); }, e => { this.err = e; this.render(); });
-  },
-  save(){ localStorage.setItem(HKEY, JSON.stringify(this.S)); },
-  changed(){ this.save(); this.broadcast(); this.render(); },
-  broadcast(){ Object.keys(this.S.players).forEach(pid => { if (!this.S.players[pid].bot) this.tx.send(pid, {t: "view", v: this.viewFor(pid), now: Date.now()}); }); },
-  onMsg(pid, m){
-    const S = this.S; if (!m || !pid) return;
-    if (m.t === "join") {
-      const name = String(m.name || "").trim().slice(0, 30);
-      if (!S.players[pid]) {
-        if (!name) return;
-        if (!["lobby", "writing"].includes(S.phase)) { this.tx.send(pid, {t: "view", v: {phase: "late"}, now: Date.now()}); return; }
-        S.players[pid] = {name, campaign: null, submitted: false};
-        S.order.push(pid);
-      } else if (name) S.players[pid].name = name;
-      this.changed(); return;
-    }
-    const p = S.players[pid]; if (!p) { this.tx.send(pid, {t: "view", v: {phase: "unknown"}, now: Date.now()}); return; }
-    if (m.t === "hello") { this.tx.send(pid, {t: "view", v: this.viewFor(pid), now: Date.now()}); return; }
-    if (m.t === "campaign" && ["lobby", "writing"].includes(S.phase)) {
-      const c = m.c || {};
-      p.campaign = {subject: String(c.subject || "").slice(0, LIM.subject), intro: String(c.intro || "").slice(0, LIM.intro), q: [0, 1, 2].map(i => String((c.q || [])[i] || "").slice(0, LIM.q))};
-      if (m.final) p.submitted = true;
-      this.changed(); return;
-    }
-    if (m.t === "ready" && S.phase === "roles") {
-      S.ready[pid] = true; this.changed();
-      if (this.allReady()) { S.endsAt = Math.min(S.endsAt, Date.now() + 3000); this.save(); this.broadcast(); }
-      return;
-    }
-    if (m.t === "rate" && S.phase === "rating" && m.round === S.round) {
-      const target = targetOf(S, pid, S.round); if (!target || target !== m.target) return;
-      const o = !!m.o, d = o && !!m.d, v = d && !!m.v;
-      (S.ratings[target] = S.ratings[target] || {})[pid] = {o, d, v, tips: (m.tips || []).filter(x => TIPS.includes(x)).slice(0, 2), role: S.roles[pid]};
-      this.changed();
-      if (this.roundComplete()) { S.endsAt = Math.min(S.endsAt, Date.now() + 2000); this.save(); this.broadcast(); }
-      return;
-    }
-    if (m.t === "vote" && S.phase === "final" && !S.finalists.includes(pid) && S.finalists.includes(m.choice)) {
-      S.votes[pid] = m.choice; this.changed();
-      if (this.allVoted()) setTimeout(() => { if (this.S.phase === "final") this.finish(); }, 1500);
-    }
-  },
-  allReady(){ const ids = Object.keys(this.S.roles); return ids.length > 0 && ids.every(pid => this.S.ready[pid]); },
-  roundComplete(){
-    const S = this.S;
-    return Object.keys(S.players).every(pid => { const t = targetOf(S, pid, S.round); return !t || (S.ratings[t] && S.ratings[t][pid]) || !hasCampaign(S.players[t]); });
-  },
-  voters(){ return Object.keys(this.S.players).filter(pid => !this.S.finalists.includes(pid)); },
-  allVoted(){ const v = this.voters(); return v.length > 0 && v.every(pid => this.S.votes[pid]); },
-  tick(){
-    const S = this.S, now = Date.now();
-    this.runBots();
-    if (S.phase === "writing" && now >= S.endsAt) this.toRoles();
-    else if (S.phase === "roles" && now >= S.endsAt) this.startRating();
-    else if (S.phase === "rating" && now >= S.endsAt) this.nextRound();
-    if (["writing", "roles", "rating"].includes(S.phase)) this.renderTimer();
-  },
-  /* --- prechody fáz --- */
-  startWriting(){ const S = this.S; S.phase = "writing"; S.endsAt = Date.now() + S.settings.write * 60000; this.changed(); },
-  addTime(sec){ this.S.endsAt += sec * 1000; this.changed(); },
-  toRoles(){
-    const S = this.S; const ids = S.order.filter(id => S.players[id]);
-    S.tables = splitTables(ids); S.roles = {}; S.ready = {};
-    S.tables.forEach(t => { const r = shuffle([0,1,2,3,4,5]); t.forEach((pid, i) => S.roles[pid] = r[i % 6]); });
-    S.phase = "roles"; S.endsAt = Date.now() + S.settings.role * 1000; this.changed();
-  },
-  startRating(){ const S = this.S; S.phase = "rating"; S.round = 1; S.ratings = {}; S.endsAt = Date.now() + S.settings.round * 1000; this.changed(); },
-  nextRound(){
-    const S = this.S;
-    if (S.round < maxRounds(S)) { S.round++; S.endsAt = Date.now() + S.settings.round * 1000; this.changed(); }
-    else { S.phase = "tableResults"; S.endsAt = 0; this.changed(); }
-  },
-  startFinal(){
-    const S = this.S; S.finalists = S.tables.flatMap(t => tableWinners(S, t)); S.votes = {};
-    if (S.finalists.length <= 1 || S.tables.length === 1) { S.winners = S.finalists; S.phase = "done"; }
-    else S.phase = "final";
-    this.changed();
-  },
-  finish(){
-    const S = this.S, cnt = {}; S.finalists.forEach(f => cnt[f] = 0);
-    Object.values(S.votes).forEach(c => cnt[c] = (cnt[c] || 0) + 1);
-    const mx = Math.max(...Object.values(cnt)); S.winners = S.finalists.filter(f => cnt[f] === mx);
-    S.phase = "done"; this.changed();
-  },
-  reset(){ if (!confirm("Naozaj začať novú hru? Aktuálna hra sa vymaže.")) return; localStorage.removeItem(HKEY); location.reload(); },
-  addBots(n){
-    const names = ["Test Anna","Test Boris","Test Cyril","Test Dana","Test Ema","Test Filip","Test Gabo","Test Hana","Test Igor","Test Jana","Test Karol"];
-    for (let i = 0; i < n; i++) { const pid = "bot-" + rid(5); const nm = names[Object.keys(this.S.players).length % names.length]; this.S.players[pid] = {name: nm, bot: true, campaign: null, submitted: false}; this.S.order.push(pid); }
-    this.changed();
-  },
-  runBots(){
-    const S = this.S; let ch = false;
-    Object.entries(S.players).forEach(([pid, p]) => {
-      if (!p.bot) return;
-      if (S.phase === "writing" && !p.submitted) {
-        const topics = ["miestne dane","participatívny rozpočet","odpadové hospodárstvo","spoluprácu obcí","digitalizáciu úradov","verejné obstarávanie"];
-        const tp = topics[Math.floor(Math.random() * topics.length)];
-        p.campaign = {subject: "Univerzitný prieskum: " + tp + " (5 minút)", intro: "Dobrý deň, som študent/ka a v diplomovej práci skúmam " + tp + ". Vyplnenie trvá 5 minút a odpovede sú anonymné.", q: ["Ako hodnotíte " + tp + " vo vašej obci? (1–5)", "Čo vám pri tom najviac chýba?", "Plánujete zmeny v najbližších 2 rokoch?"]};
-        p.submitted = true; ch = true;
-      }
-      if (S.phase === "roles" && !S.ready[pid] && Math.random() < .15) { S.ready[pid] = true; ch = true; if (this.allReady()) S.endsAt = Math.min(S.endsAt, Date.now() + 3000); }
-      if (S.phase === "rating") {
-        const t = targetOf(S, pid, S.round);
-        if (t && hasCampaign(S.players[t]) && !(S.ratings[t] && S.ratings[t][pid]) && Date.now() > S.endsAt - S.settings.round * 1000 + 2500 + Math.random() * 3000) {
-          const o = Math.random() < .85, d = o && Math.random() < .7, v = d && Math.random() < .6;
-          (S.ratings[t] = S.ratings[t] || {})[pid] = {o, d, v, tips: [TIPS[Math.floor(Math.random() * TIPS.length)]], role: S.roles[pid]}; ch = true;
-          if (this.roundComplete()) S.endsAt = Math.min(S.endsAt, Date.now() + 2000);
-        }
-      }
-      if (S.phase === "final" && !S.finalists.includes(pid) && !S.votes[pid]) { S.votes[pid] = S.finalists[Math.floor(Math.random() * S.finalists.length)]; ch = true; if (this.allVoted()) setTimeout(() => { if (this.S.phase === "final") this.finish(); }, 1500); }
-    });
-    if (ch) this.changed();
-  },
-  /* --- čo vidí hráč --- */
-  feedback(pid){
-    const S = this.S, r = S.ratings[pid] || {};
-    const rows = Object.values(r).map(x => ({role: x.role, o: x.o, d: x.d, v: x.v, tips: x.tips, pts: (x.o?1:0) + (x.d?1:0) + (x.v?2:0)}));
-    const t = S.tables.find(t => t.includes(pid)) || [];
-    const rank = tableRanking(S, t), pos = rank.findIndex(x => x.pid === pid) + 1;
-    return {rows, score: scoreOf(S, pid).sc, max: (t.length - 1) * 4, pos, of: t.length};
-  },
-  viewFor(pid){
-    const S = this.S, p = S.players[pid]; if (!p) return {phase: "unknown"};
-    const v = {phase: S.phase, name: p.name, endsAt: S.endsAt, code: S.code};
-    const ti = S.tables.findIndex(t => t.includes(pid));
-    if (ti >= 0) { v.table = TABLE_NAMES[ti]; v.role = S.roles[pid]; }
-    if (["lobby", "writing"].includes(S.phase)) { v.campaign = p.campaign; v.submitted = p.submitted; }
-    if (S.phase === "roles") { v.ready = !!S.ready[pid]; v.roleLen = S.settings.role; v.readyN = Object.keys(S.ready).length; v.total = Object.keys(S.roles).length; v.rounds = S.tables[ti] ? S.tables[ti].length - 1 : 0; v.roundLen = S.settings.round; }
-    if (S.phase === "rating") {
-      v.round = S.round; v.rounds = S.tables[ti] ? S.tables[ti].length - 1 : 0; v.roundLen = S.settings.round;
-      const t = targetOf(S, pid, S.round);
-      if (t) { v.target = t; v.targetCampaign = hasCampaign(S.players[t]) ? S.players[t].campaign : null; v.done = S.ratings[t] && S.ratings[t][pid] || null; }
-    }
-    if (["tableResults", "final", "done"].includes(S.phase)) {
-      v.fb = this.feedback(pid);
-      v.tableWinner = S.tables[ti] ? tableWinners(S, S.tables[ti]).includes(pid) : false;
-      v.multiTable = S.tables.length > 1;
-    }
-    if (S.phase === "final") {
-      v.finalists = S.finalists.map(f => ({pid: f, name: S.players[f].name, c: S.players[f].campaign}));
-      v.isFinalist = S.finalists.includes(pid); v.myVote = S.votes[pid] || null;
-    }
-    if (S.phase === "done") { v.winners = S.winners.map(w => S.players[w].name); v.iWon = S.winners.includes(pid); }
-    return v;
-  },
-  /* --- projektor --- */
-  renderTimer(){
-    const S = this.S;
-    const el = document.getElementById("htimer"); if (el) el.textContent = fmt(S.endsAt - Date.now());
-    const bar = document.getElementById("hbar");
-    const len = S.phase === "rating" ? S.settings.round : S.phase === "roles" ? S.settings.role : 0;
-    if (bar && len) bar.style.width = Math.max(0, (S.endsAt - Date.now()) / (len * 10)) + "%";
-  },
-  render(){
-    const S = this.S, ps = S.order.filter(id => S.players[id]).map(id => ({id, ...S.players[id]}));
-    let h = `<div class="top"><div><b>HRA · VYUČUJÚCA</b><div class="t">Starosta má 30 sekúnd</div></div><div class="row"><span class="pill">Kód: ${S.code}</span><button class="sec" onclick="Host.reset()">Nová hra</button></div></div><div class="wrap">`;
-    if (this.err) h += `<div class="warn">${esc(this.err)}</div>`;
-    if (S.phase === "lobby") {
-      h += `<div class="grid g2"><div class="card dark center"><h2>Pripojte sa mobilom</h2><div>Otvorte v mobile stránku</div><p class="big" style="word-break:break-all;color:var(--sage);margin:.3em 0 1em"><b>${esc(baseUrl() + (LOCAL ? "?local" : ""))}</b></p><div>a zadajte kód hry</div><div class="code">${S.code}</div>${this.ready ? "" : '<p class="small">Pripájam sa k serveru…</p>'}</div>
-      <div class="card"><h2>Hráči (${ps.length})</h2><div>${ps.map(p => `<span class="pill ${p.bot ? "bot" : ""}">${esc(p.name)}</span>`).join("") || '<p class="muted">Zatiaľ nikto…</p>'}</div>
-      <h3 style="margin-top:18px">Nastavenia</h3><div class="row">
-        <div class="grow"><label>Písanie (min)</label><input type="number" min="1" max="30" value="${S.settings.write}" onchange="Host.S.settings.write=+this.value||10;Host.save()"></div>
-        <div class="grow"><label>Čítanie roly (s)</label><input type="number" min="30" max="300" value="${S.settings.role}" onchange="Host.S.settings.role=+this.value||90;Host.save()"></div>
-        <div class="grow"><label>Jedno hodnotenie (s)</label><input type="number" min="30" max="300" value="${S.settings.round}" onchange="Host.S.settings.round=+this.value||90;Host.save()"></div></div>
-      <p class="small muted">Rozdelenie do stolov je automatické: do 7 hráčov 1 stôl, inak po 4–6 hráčov za stolom. Ak všetci skončia skôr, hra pokračuje hneď.</p>
-      <div class="row" style="margin-top:12px"><button class="amb grow" ${ps.length < 3 ? "disabled" : ""} onclick="Host.startWriting()">Začať písanie ▶</button><button class="sec" onclick="Host.addBots(5)">+5 testovacích hráčov</button></div>
-      ${ps.length < 3 ? '<p class="small muted">Na štart treba aspoň 3 hráčov.</p>' : ""}</div></div>`;
-    } else if (S.phase === "writing") {
-      const done = ps.filter(p => p.submitted).length;
-      h += `<div class="card dark center"><h3>Píšte kampaň: predmet e-mailu, prvé dve vety a 3 otázky</h3><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><p>Odoslané: <b>${done} / ${ps.length}</b></p></div>
-      <div class="card"><div>${ps.map(p => `<span class="pill ${p.submitted ? "ok" : (hasCampaign(p) ? "" : "bot")}">${p.submitted ? "✓ " : (hasCampaign(p) ? "✎ " : "… ")}${esc(p.name)}</span>`).join("")}</div>
-      <p class="small muted">✓ odoslané · ✎ rozpísané (na konci sa použije koncept) · … zatiaľ nič</p>
-      <div class="row"><button class="sec" onclick="Host.addTime(60)">+1 minúta</button><button class="amb" onclick="Host.toRoles()">Ukončiť písanie ▶</button></div></div>`;
-    } else if (S.phase === "roles") {
-      const rd = Object.keys(S.ready).length, tot = Object.keys(S.roles).length;
-      h += `<div class="card dark center"><h2>Prečítajte si svoju tajnú rolu v mobile</h2><p class="big">Hodnotiť budete očami tejto roly, nie podľa seba. Rolu nikomu neukazujte.</p><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><div class="bar" style="max-width:600px;margin:10px auto"><i id="hbar" style="width:100%"></i></div><p class="big">Pripravení: <b>${rd} / ${tot}</b></p></div>
-      <div class="grid g2">${S.tables.map((t, i) => `<div class="card"><h2>Stôl ${TABLE_NAMES[i]}</h2>${t.map(pid => `<div class="rank"><div class="n">${t.indexOf(pid) + 1}</div><div class="grow">${esc(S.players[pid].name)}${hasCampaign(S.players[pid]) ? "" : ' <span class="small muted">(bez kampane)</span>'}</div>${S.ready[pid] ? '<span class="pill ok">✓ pripravený</span>' : '<span class="pill bot">číta…</span>'}</div>`).join("")}</div>`).join("")}</div>
-      <p class="muted">Hodnotenie začne automaticky, keď sú všetci pripravení alebo keď vyprší čas. Potom ${maxRounds(S)} kolá po ${S.settings.round} s.</p>
-      <div class="row"><button class="sec" onclick="Host.addTime(30)">+30 sekúnd</button><button class="amb" onclick="Host.startRating()">Spustiť hodnotenie hneď ▶</button></div>`;
-    } else if (S.phase === "rating") {
-      const exp = Object.keys(S.players).filter(pid => { const t = targetOf(S, pid, S.round); return t && hasCampaign(S.players[t]); });
-      const got = exp.filter(pid => { const t = targetOf(S, pid, S.round); return S.ratings[t] && S.ratings[t][pid]; });
-      h += `<div class="card dark center"><h2>Kolo ${S.round} / ${maxRounds(S)}</h2><div class="timer" id="htimer">${fmt(S.endsAt - Date.now())}</div><div class="bar" style="max-width:600px;margin:10px auto"><i id="hbar" style="width:100%"></i></div><p class="big">Hodnotenia: <b>${got.length} / ${exp.length}</b></p></div>
-      <div class="grid g2">${S.tables.map((t, i) => `<div class="card"><h3>Stôl ${TABLE_NAMES[i]}</h3>${t.map(pid => { const tg = targetOf(S, pid, S.round); const ok = tg && S.ratings[tg] && S.ratings[tg][pid]; return `<span class="pill ${ok ? "ok" : ""}">${ok ? "✓ " : (tg ? "" : "– ")}${esc(S.players[pid].name)}</span>`; }).join("")}</div>`).join("")}</div>
-      <div class="row"><button class="sec" onclick="Host.addTime(30)">+30 sekúnd</button><button class="sec" onclick="Host.nextRound()">Ďalšie kolo ▶</button></div>`;
-    } else if (S.phase === "tableResults") {
-      h += `<h1>Výsledky stolov</h1><div class="grid g2">${S.tables.map((t, i) => { const w = tableWinners(S, t); return `<div class="card"><h2>Stôl ${TABLE_NAMES[i]}</h2>${tableRanking(S, t).map((x, k) => `<div class="rank ${w.includes(x.pid) ? "win" : ""}"><div class="n">${k + 1}</div><div>${esc(x.name)}${w.includes(x.pid) ? " 🏆" : ""}<div class="small muted">Otvoril by: ${x.o}× · Dočítal by: ${x.d}× · Vyplnil by: ${x.v}×</div></div><div class="sc">${x.sc} / ${x.max}</div></div>`).join("")}</div>`; }).join("")}</div>
-      <p class="muted">Pri rovnosti bodov rozhoduje počet „Vyplnil by“, potom „Dočítal“. Ak je stále zhoda, postupujú obaja.</p>
-      <button class="amb big" onclick="Host.startFinal()">${S.tables.length > 1 ? "Spustiť finále ▶" : "Vyhlásiť víťaza ▶"}</button>`;
-    } else if (S.phase === "final") {
-      const voters = this.voters(), n = Object.keys(S.votes).length;
-      h += `<h1>Finále</h1><p class="big muted">Ste zavalený starosta. Ktorý e-mail by ste otvorili? Hlasujte v mobile.</p><div class="grid g2">${S.finalists.map((f, i) => { const c = S.players[f].campaign; return `<div class="card dark"><div class="small" style="color:var(--amber);font-weight:700">FINALISTA ${i + 1} · ${esc(S.players[f].name)}</div><h2 style="margin-top:8px">${esc(c.subject)}</h2><p class="big" style="white-space:pre-wrap">${esc(c.intro)}</p></div>`; }).join("")}</div>
-      <div class="card center"><div class="big">Hlasovalo: <b>${n} / ${voters.length}</b></div><p class="small muted">Výsledok sa ukáže po skončení hlasovania.</p><button class="amb" onclick="Host.finish()">Ukončiť hlasovanie ▶</button></div>`;
-    } else if (S.phase === "done") {
-      const cnt = {}; Object.values(S.votes).forEach(c => cnt[c] = (cnt[c] || 0) + 1); const tot = Object.keys(S.votes).length || 1;
-      h += `<div class="card dark center"><div style="font-size:3em">🏆</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em">${S.winners.length > 1 ? "VÍŤAZI" : "VÍŤAZ"}</div><div class="hero">${S.winners.map(w => esc(S.players[w].name)).join(" & ") || "–"}</div>
-      ${S.winners.map(w => `<h2>„${esc(S.players[w].campaign.subject)}“</h2>`).join("")}</div>`;
-      if (S.tables.length > 1 && S.finalists.length > 1) h += `<div class="card dark">${S.finalists.map(f => `<div style="margin:10px 0"><b>${esc(S.players[f].name)}</b> – ${cnt[f] || 0} hlasov<div class="votebar"><i style="width:${(cnt[f] || 0) / tot * 100}%"></i></div></div>`).join("")}</div>`;
-      h += `<div class="card"><h3>Na diskusiu</h3><ol class="big"><li>Prečo vyhral práve tento predmet e-mailu?</li><li>Ktorý typ starostu bolo najťažšie presvedčiť? (každý to vidí vo svojom mobile)</li><li>Čo si vo svojej kampani zmeníš po dnešku?</li></ol></div>`;
-    }
-    h += "</div>";
-    app.innerHTML = h;
-  }
-};
-
-/* ================= Hráč (mobil) ================= */
-const Player = {
-  code: null, pid: null, name: "", v: null, offset: 0, tx: null, online: false, statusMsg: "",
-  draft: null, sel: {o: false, d: false, v: false, tips: []}, selKey: "", sendT: null,
-  init(code){
-    this.code = code.toUpperCase();
-    this.pid = store.getItem("starosta-pid-" + this.code) || ("p-" + rid(8));
-    store.setItem("starosta-pid-" + this.code, this.pid);
-    this.name = store.getItem("starosta-name") || "";
-    this.joined = store.getItem("starosta-joined-" + this.code) === "1";
-    this.draft = JSON.parse(store.getItem("starosta-draft-" + this.code) || "null") || {subject: "", intro: "", q: ["", "", ""]};
-    this.tx = playerTransport(this.code, this.pid, m => this.onMsg(m), (ok, msg) => { this.online = ok; this.statusMsg = msg || ""; this.renderStatus(); });
-    this.tx.onOpen = () => { if (this.joined) this.tx.send({t: "join", name: this.name}); this.tx.send({t: "hello"}); };
-    if (LOCAL) setTimeout(() => this.tx.onOpen(), 50);
-    setInterval(() => this.tick(), 500);
-    this.render();
-  },
-  now(){ return Date.now() + this.offset; },
-  onMsg(m){
-    if (m.t !== "view") return;
-    this.offset = m.now - Date.now();
-    const prev = this.v; this.v = m.v;
-    if (m.v.phase === "unknown" && this.joined) { this.joined = false; store.removeItem("starosta-joined-" + this.code); }
-    const key = m.v.phase + ":" + (m.v.round || "") + ":" + (m.v.target || "");
-    if (key !== this.selKey) { this.selKey = key; this.sel = m.v.done ? {...m.v.done, tips: [...(m.v.done.tips || [])]} : {o: false, d: false, v: false, tips: []}; this.autoSent = false; if (prev && prev.phase !== m.v.phase) window.scrollTo(0, 0); }
-    if (m.v.campaign && !this.draftTouched) this.draft = {subject: m.v.campaign.subject, intro: m.v.campaign.intro, q: [...m.v.campaign.q]};
-    if (prev && prev.phase === "writing" && m.v.phase === "writing" && document.getElementById("f-subject")) { this.updateWritingMeta(); return; }
-    if (prev && prev.phase === "rating" && m.v.phase === "rating" && prev.round === m.v.round && !m.v.done && document.getElementById("ratebox")) return; // neprekresľovať počas hodnotenia
-    if (prev && prev.phase === "roles" && m.v.phase === "roles" && prev.ready === m.v.ready && document.getElementById("rolepage")) { const r = document.getElementById("readyN"); if (r) r.textContent = m.v.readyN + " / " + m.v.total; return; }
-    this.render();
-  },
-  join(){
-    const n = document.getElementById("nm").value.trim();
-    if (!n) return;
-    this.name = n; this.joined = true; this.v = null;
-    store.setItem("starosta-name", n); store.setItem("starosta-joined-" + this.code, "1");
-    this.tx.send({t: "join", name: n}); this.render();
-  },
-  field(k, i, el){
-    this.draftTouched = true;
-    if (k === "q") this.draft.q[i] = el.value; else this.draft[k] = el.value;
-    store.setItem("starosta-draft-" + this.code, JSON.stringify(this.draft));
-    const cnt = el.parentElement.querySelector(".cnt"); if (cnt) cnt.textContent = el.value.length + " / " + el.maxLength;
-    clearTimeout(this.sendT); this.sendT = setTimeout(() => this.tx.send({t: "campaign", c: this.draft}), 1200);
-  },
-  submitCampaign(){
-    if (!this.draft.subject.trim()) { alert("Vyplň aspoň predmet e-mailu."); return; }
-    clearTimeout(this.sendT); this.tx.send({t: "campaign", c: this.draft, final: true});
-    if (this.v) this.v.submitted = true; this.updateWritingMeta();
-  },
-  setReady(){ this.tx.send({t: "ready"}); if (this.v) this.v.ready = true; this.render(); },
-  toggle(k){
-    const s = this.sel;
-    if (k === "o") { s.o = !s.o; if (!s.o) s.d = s.v = false; }
-    if (k === "d") { s.d = !s.d; if (s.d) s.o = true; else s.v = false; }
-    if (k === "v") { s.v = !s.v; if (s.v) s.o = s.d = true; }
-    this.renderRateControls();
-  },
-  tip(t){ const a = this.sel.tips, i = a.indexOf(t); if (i >= 0) a.splice(i, 1); else { if (a.length >= 2) a.shift(); a.push(t); } this.renderRateControls(); },
-  sendRating(){
-    const v = this.v; if (!v || !v.target) return;
-    this.tx.send({t: "rate", round: v.round, target: v.target, o: this.sel.o, d: this.sel.d, v: this.sel.v, tips: this.sel.tips});
-    v.done = {...this.sel}; this.render();
-  },
-  vote(pid){ this.tx.send({t: "vote", choice: pid}); this.v.myVote = pid; this.render(); },
-  tick(){
-    const v = this.v; if (!v) return;
-    const el = document.getElementById("ptimer"); if (el && v.endsAt) el.textContent = fmt(v.endsAt - this.now());
-    const bar = document.getElementById("pbar");
-    const len = v.phase === "rating" ? v.roundLen : v.phase === "roles" ? v.roleLen : 0;
-    if (bar && len) bar.style.width = Math.max(0, (v.endsAt - this.now()) / (len * 10)) + "%";
-    if (v.phase === "rating" && v.targetCampaign && !v.done && !this.autoSent && v.endsAt - this.now() < 1200) { this.autoSent = true; this.sendRating(); }
-  },
-  renderStatus(){
-    let el = document.getElementById("status");
-    if (this.online || !this.joined) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement("div"); el.id = "status"; el.className = "status"; document.body.appendChild(el); }
-    el.textContent = this.statusMsg || "Spojenie prerušené – obnovujem…";
-  },
-  updateWritingMeta(){
-    const el = document.getElementById("wmeta"); if (!el) return;
-    el.innerHTML = this.v && this.v.submitted ? '<span class="pill ok">✓ Odoslané</span> <span class="small muted">Do konca času môžeš ešte upravovať a odoslať znova.</span>' : '<span class="small muted">Koncept sa ukladá priebežne. Na konci času sa použije automaticky.</span>';
-  },
-  header(sub){ return `<div class="top"><div><b>${esc(sub || "STAROSTA MÁ 30 SEKÚND")}</b><div class="t">${esc(this.name || "Starosta má 30 sekúnd")}</div></div>${this.v && this.v.table ? `<span class="pill">Stôl ${this.v.table}</span>` : ""}</div>`; },
-  roleMini(r){
-    const R = ROLES[r]; if (!R) return "";
-    return `<details class="card role"><summary class="rolemini" style="list-style:none;cursor:pointer"><span class="ic">${R.i}</span><div class="grow"><b>Si: ${R.n}</b><div class="small muted">${esc(R.h)}</div></div><span class="small muted">▼</span></summary><ul class="look small" style="margin:10px 0 0;padding-left:20px">${R.k.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
-  },
-  mail(c){ return `<div class="mail"><div class="h">Pre: starosta@obec.sk</div><div class="s">${esc(c.subject)}</div><div class="b">${esc(c.intro)}</div>${c.q.some(x => x.trim()) ? `<div class="qh">Otázky z dotazníka</div><ol>${c.q.filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}</div>`; },
-  rateControls(){
-    const s = this.sel;
-    return `<h3 style="margin-top:18px">Ako starosta by si…</h3>
-      <button class="tog ${s.o ? "on" : ""}" onclick="Player.toggle('o')"><span class="ic">📬</span><span>otvoril e-mail</span><span class="pts">+1</span></button>
-      <button class="tog ${s.d ? "on" : ""}" onclick="Player.toggle('d')"><span class="ic">📖</span><span>dočítal úvod</span><span class="pts">+1</span></button>
-      <button class="tog ${s.v ? "on" : ""}" onclick="Player.toggle('v')"><span class="ic">✅</span><span>vyplnil dotazník</span><span class="pts">+2</span></button>
-      <h3 style="margin-top:16px">Rýchly tip <span class="small muted">(max 2, nepovinné)</span></h3><div>${TIPS.map(t => `<button class="chip ${s.tips.includes(t) ? "on" : ""}" onclick="Player.tip('${t}')">${t}</button>`).join("")}</div>
-      <button class="amb" style="width:100%;margin-top:18px" onclick="Player.sendRating()">Odoslať hodnotenie ▶</button><p class="small muted center">Ak nestihneš, odošle sa automaticky to, čo máš označené.</p>`;
-  },
-  renderRateControls(){ const el = document.getElementById("ratectl"); if (el) el.innerHTML = this.rateControls(); },
-  feedback(fb){
-    if (!fb) return "";
-    const rows = fb.rows.slice().sort((a, b) => a.pts - b.pts);
-    const low = rows.length ? ROLES[rows[0].role] : null;
-    const tips = {}; fb.rows.forEach(r => (r.tips || []).forEach(t => tips[t] = (tips[t] || 0) + 1));
-    return `<div class="card"><h2>Tvoje skóre: ${fb.score} / ${fb.max}</h2><p class="muted">${fb.pos}. miesto zo ${fb.of} pri stole</p>
-      <table><tr><th>Rola</th><th>Otvoril</th><th>Dočítal</th><th>Vyplnil</th><th>Body</th></tr>${fb.rows.map(r => `<tr><td>${ROLES[r.role] ? ROLES[r.role].i + " " + ROLES[r.role].n : "?"}</td><td>${r.o ? "✓" : "–"}</td><td>${r.d ? "✓" : "–"}</td><td>${r.v ? "✓" : "–"}</td><td><b>${r.pts}</b></td></tr>`).join("") || '<tr><td colspan="5" class="muted">Žiadne hodnotenia</td></tr>'}</table>
-      ${low && rows[0].pts < 4 ? `<p style="margin-top:12px"><b>Najmenej si presvedčil:</b> ${low.i} ${low.n}<br><span class="small muted">${esc(low.h)}</span></p>` : ""}
-      ${Object.keys(tips).length ? `<p><b>Tipy od spolužiakov:</b><br>${Object.entries(tips).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="pill">${esc(t)}${n > 1 ? " ×" + n : ""}</span>`).join("")}</p>` : ""}</div>`;
-  },
-  render(){
-    const v = this.v;
-    if (!this.joined) {
-      app.innerHTML = `${this.header("PRIPOJENIE · KÓD " + this.code)}<div class="wrap"><div class="card"><h1>Vitaj v hre!</h1><p class="muted">Zadaj svoje meno, aby ťa spolužiaci a vyučujúca spoznali.</p><label for="nm">Meno</label><input id="nm" maxlength="30" value="${esc(this.name)}" autocomplete="given-name" onkeydown="if(event.key==='Enter')Player.join()"><button class="amb" style="width:100%;margin-top:14px" onclick="Player.join()">Pripojiť sa ▶</button></div></div>`;
-      this.renderStatus(); return;
-    }
-    let h = "";
-    if (!v) h = `${this.header()}<div class="wrap"><div class="card center"><h2>Pripájam sa…</h2><p class="muted">Ak to trvá dlho, skontroluj kód hry alebo internet.</p></div></div>`;
-    else if (v.phase === "late") h = `${this.header()}<div class="wrap"><div class="card"><h2>Hra už beží</h2><p>Do rozohratej hry sa už nedá pridať. Sleduj ju na projektore. 🙂</p></div></div>`;
-    else if (v.phase === "unknown") { this.joined = false; return this.render(); }
-    else if (v.phase === "lobby") h = `${this.header()}<div class="wrap"><div class="card center"><div style="font-size:3em">✅</div><h2>Si v hre, ${esc(v.name)}!</h2><p class="muted">Počkaj, kým vyučujúca spustí písanie kampane.</p></div><div class="card"><h3>Čo ťa čaká</h3><ol><li>Napíšeš krátky e-mail k svojej téme: predmet, dve vety a 3 otázky.</li><li>Dostaneš tajnú rolu starostu a prečítaš si ju.</li><li>Ohodnotíš kampane spolužiakov za stolom – len klikaním.</li><li>Najlepšie kampane idú do finále.</li></ol></div></div>`;
-    else if (v.phase === "writing") {
-      const d = this.draft;
-      h = `${this.header("PÍSANIE KAMPANE")}<div class="wrap"><div class="card dark row"><div class="grow">Zostáva</div><div class="timer" id="ptimer">${fmt(v.endsAt - this.now())}</div></div>
-      <div class="card"><p class="muted small">Píšeš e-mail starostovi k svojej téme diplomovky. Ostatní ho budú čítať len chvíľu.</p>
-      <div><label>Predmet e-mailu</label><input id="f-subject" maxlength="${LIM.subject}" value="${esc(d.subject)}" oninput="Player.field('subject',0,this)"><div class="small muted cnt">${d.subject.length} / ${LIM.subject}</div></div>
-      <div><label>Prvé dve vety e-mailu</label><textarea maxlength="${LIM.intro}" rows="4" oninput="Player.field('intro',0,this)">${esc(d.intro)}</textarea><div class="small muted cnt">${d.intro.length} / ${LIM.intro}</div></div>
-      ${[0, 1, 2].map(i => `<div><label>Otázka ${i + 1} z dotazníka</label><textarea maxlength="${LIM.q}" rows="2" oninput="Player.field('q',${i},this)">${esc(d.q[i])}</textarea><div class="small muted cnt">${d.q[i].length} / ${LIM.q}</div></div>`).join("")}
-      <button class="amb" style="width:100%;margin-top:16px" onclick="Player.submitCampaign()">Odoslať kampaň ✓</button><div id="wmeta" style="margin-top:10px"></div></div></div>`;
-      app.innerHTML = h; this.updateWritingMeta(); this.renderStatus(); return;
-    }
-    else if (v.phase === "roles") {
-      const R = ROLES[v.role];
-      h = `${this.header("TVOJA TAJNÁ ROLA")}<div class="wrap" id="rolepage">
-        <div class="row" style="margin:4px 0"><div class="grow bar"><i id="pbar" style="width:100%"></i></div><b id="ptimer">${fmt(v.endsAt - this.now())}</b></div>
-        <div class="rolehero"><div class="ic">${R.i}</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em;margin-top:8px">SI STAROSTA</div><h1>${R.n}</h1><p class="big" style="margin:.3em 0">${esc(R.d)}</p><div class="q">${esc(R.q)}</div></div>
-        <div class="card"><h3>Na čo sa pri hodnotení pozeráš</h3><ul class="look" style="padding-left:20px;margin:0">${R.k.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        <div class="card"><h3>Ako budeš hodnotiť</h3><p style="margin:.2em 0">Pri <b>stole ${v.table}</b> dostaneš postupne ${v.rounds} ${v.rounds === 1 ? "kampaň" : v.rounds < 5 ? "kampane" : "kampaní"} spolužiakov. Na každú máš <b>${v.roundLen} sekúnd</b>.</p>
-          <p style="margin:.6em 0 .2em">Za svoju rolu klikneš, či by si e-mail <b>📬 otvoril</b> (+1), <b>📖 dočítal</b> (+1) a <b>✅ vyplnil dotazník</b> (+2).</p><p class="small muted">Hodnoť očami roly, nie podľa seba. Rolu nikomu neukazuj.</p></div>
-        ${v.ready ? `<div class="card center"><div style="font-size:2.4em">👍</div><h3>Si pripravený/á</h3><p class="muted">Hodnotenie začne, keď budú pripravení všetci (<span id="readyN">${v.readyN} / ${v.total}</span>) alebo keď vyprší čas.</p></div>`
-          : `<button class="amb" style="width:100%;font-size:1.1em" onclick="Player.setReady()">Rozumiem, som pripravený/á ▶</button><p class="small muted center">Hodnotenie začne automaticky po skončení času.</p>`}
-      </div>`;
-    }
-    else if (v.phase === "rating") {
-      h = `${this.header("KOLO " + v.round + " / " + v.rounds)}<div class="wrap">${this.roleMini(v.role)}`;
-      if (!v.target) h += `<div class="card center"><h2>V tomto kole si voľný ☕</h2><p class="muted">Pri tvojom stole je menej hráčov. Počkaj na ďalšie kolo.</p></div>`;
-      else if (!v.targetCampaign) h += `<div class="card center"><h2>Táto kampaň nebola odoslaná</h2><p class="muted">Počkaj na ďalšie kolo.</p></div>`;
-      else if (v.done) h += `<div class="card center"><div style="font-size:3em">👍</div><h2>Hodnotenie odoslané</h2><p class="muted">Počkaj na ďalšie kolo.</p></div>`;
-      else h += `<div id="ratebox"><div class="row" style="margin:6px 0 10px"><div class="grow bar"><i id="pbar" style="width:100%"></i></div><b id="ptimer">${fmt(v.endsAt - this.now())}</b></div>${this.mail(v.targetCampaign)}<div id="ratectl">${this.rateControls()}</div></div>`;
-      h += `</div>`;
-    }
-    else if (v.phase === "tableResults") h = `${this.header("VÝSLEDKY STOLA")}<div class="wrap">${v.tableWinner ? `<div class="card dark center"><div style="font-size:3em">🏆</div><h2>Vyhral si stôl ${v.table}!</h2><p>${v.multiTable ? "Postupuješ do finále. Priprav sa prečítať predmet a prvé dve vety nahlas." : "Počkaj na vyhlásenie."}</p></div>` : ""}${this.feedback(v.fb)}<p class="small muted center">Povedz pri stole: ktorá rola ti dala najmenej bodov a prečo?</p></div>`;
-    else if (v.phase === "final") {
-      h = `${this.header("FINÁLE")}<div class="wrap">`;
-      if (v.isFinalist) h += `<div class="card dark center"><div style="font-size:3em">🎤</div><h2>Si vo finále!</h2><p>Prečítaj nahlas predmet a prvé dve vety. Ostatní teraz hlasujú.</p></div>`;
-      else {
-        h += `<div class="card"><h2>Ste zavalený starosta.</h2><p>Ktorý e-mail by ste otvorili?</p></div>` + v.finalists.map(f => `<div class="card"><div class="small muted">${esc(f.name)}</div><h3>${esc(f.c.subject)}</h3><p style="white-space:pre-wrap">${esc(f.c.intro)}</p><button class="${v.myVote === f.pid ? "amb" : "sec"}" style="width:100%" onclick="Player.vote('${f.pid}')">${v.myVote === f.pid ? "✓ Môj hlas" : "Tento by som otvoril"}</button></div>`).join("");
-        if (v.myVote) h += `<p class="small muted center">Hlas môžeš do konca hlasovania zmeniť.</p>`;
-      }
-      h += this.feedback(v.fb) + `</div>`;
-    }
-    else if (v.phase === "done") h = `${this.header("KONIEC HRY")}<div class="wrap"><div class="card dark center"><div style="font-size:3em">${v.iWon ? "🥇" : "🏆"}</div><div class="small" style="color:var(--amber);font-weight:700;letter-spacing:.1em">${(v.winners || []).length > 1 ? "VÍŤAZI" : "VÍŤAZ"}</div><h1>${esc((v.winners || []).join(" & "))}</h1>${v.iWon ? "<p>Gratulujeme! 🎉</p>" : ""}</div>${this.feedback(v.fb)}<div class="card"><h3>Na doma</h3><p>Uprav svoju kampaň podľa tipov a použi ju ako prvý návrh dotazníka. Kampaň máš uloženú aj v tomto mobile.</p></div></div>`;
-    app.innerHTML = h; this.renderStatus();
-  }
-};
-
-/* ================= Úvodná stránka ================= */
-function landing(){
-  app.innerHTML = `<div class="top"><div><b>DIPLOMOVÝ SEMINÁR</b><div class="t">Starosta má 30 sekúnd</div></div></div><div class="wrap">
-  <div class="card"><h2>Som študent/ka</h2><label for="cd">Kód hry (z projektora)</label><input id="cd" maxlength="4" style="text-transform:uppercase;font-size:1.6em;letter-spacing:.2em;text-align:center" onkeydown="if(event.key==='Enter')go()"><button class="amb" style="width:100%;margin-top:12px" onclick="go()">Pokračovať ▶</button></div>
-  <div class="card"><h2>Som vyučujúca</h2><p class="muted small">Otvorte na počítači pripojenom k projektoru. Táto karta musí zostať otvorená počas celej hry.</p><button class="sec" style="width:100%" onclick="location.href='?host${LOCAL ? "&local" : ""}'">Vytvoriť hru</button></div></div>`;
-  window.go = () => { const c = document.getElementById("cd").value.trim().toUpperCase(); if (c.length === 4) location.href = "?room=" + c + (LOCAL ? "&local" : ""); };
-}
-
-if (params.has("host")) Host.init();
-else if (params.get("room")) Player.init(params.get("room"));
-else landing();
+render();
 </script>
 </body>
 </html>
-
